@@ -305,12 +305,28 @@ document.querySelectorAll('.scenario-slider').forEach(slider => {
   };
   track.prepend(...cards.map(copy)); track.append(...cards.map(copy));
   const step = () => cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
-  const jump = left => { track.style.scrollSnapType = 'none'; track.scrollLeft = left; track.style.scrollSnapType = ''; };
+  let frame = 0;
+  const jump = left => { track.style.scrollSnapType = 'none'; track.scrollLeft = left; if (!frame) track.style.scrollSnapType = ''; };
+  // Eigene Gleitbewegung für die Pfeile: läuft in jedem Browser flüssig, auch in älterem Safari
+  const stop = () => { if (frame) { cancelAnimationFrame(frame); frame = 0; track.style.scrollSnapType = ''; } };
+  const glide = (target, done) => {
+    if (frame) cancelAnimationFrame(frame);
+    const from = track.scrollLeft, began = performance.now(), duration = 520;
+    track.style.scrollSnapType = 'none';
+    const tick = now => {
+      const part = Math.min(1, Math.max(0, (now - began) / duration)), eased = 1 - Math.pow(1 - part, 3);
+      track.scrollLeft = from + (target - from) * eased;
+      if (part < 1) { frame = requestAnimationFrame(tick); return; }
+      track.scrollLeft = target; frame = 0; track.style.scrollSnapType = ''; done();
+    };
+    frame = requestAnimationFrame(tick);
+  };
   let index = count, settle = 0;
-  // Angezeigte Kachel merken (mobil blau), die Kopien werden mitmarkiert
+  // Angezeigte Kachel blau: mobil die einzige, am Computer die mittlere von dreien. Die Kopien werden mitmarkiert
+  const middle = () => Math.floor(Math.round(track.clientWidth / step()) / 2);
   const all = Array.from(track.children);
   const aligned = () => Math.abs(track.scrollLeft - Math.round(track.scrollLeft / step()) * step()) < 4;
-  const mark = current => all.forEach((card, i) => card.classList.toggle('aktuell', current !== null && i % count === current % count));
+  const mark = current => all.forEach((card, i) => card.classList.toggle('aktuell', current !== null && i % count === (current + middle()) % count));
   const recentre = () => {
     const set = step() * count;
     if (!set) return;
@@ -325,17 +341,21 @@ document.querySelectorAll('.scenario-slider').forEach(slider => {
     if (index + direction < 1) { index += count; jump(track.scrollLeft + set); }
     else if (index + direction > 2 * count) { index -= count; jump(track.scrollLeft - set); }
     index += direction;
-    track.scrollTo({ left: index * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { jump(index * step()); recentre(); return; }
+    mark(null);
+    glide(index * step(), recentre);
   };
+  ['pointerdown', 'touchstart', 'wheel'].forEach(name => track.addEventListener(name, stop, { passive: true }));
   track.addEventListener('scroll', () => {
+    if (frame) return;
     clearTimeout(settle);
-    if (!aligned()) mark(null);
+    mark(aligned() ? Math.round(track.scrollLeft / step()) : null);
     const set = step() * count;
     if (track.scrollLeft < step() * .5) jump(track.scrollLeft + set);
     else if (track.scrollLeft > track.scrollWidth - track.clientWidth - step() * .5) jump(track.scrollLeft - set);
     settle = setTimeout(recentre, 110);
   }, { passive: true });
-  const place = () => { jump(index * step()); mark(index); };
+  const place = () => { stop(); jump(index * step()); mark(index); };
   place(); window.addEventListener('resize', place);
   section.querySelector('.scenario-prev').addEventListener('click', () => move(-1));
   section.querySelector('.scenario-next').addEventListener('click', () => move(1));

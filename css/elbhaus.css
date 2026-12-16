@@ -216,7 +216,7 @@ svg g[stroke=currentColor]{stroke-width:1.5}
 .service-reveal-title{padding:18px 24px 4px;font-size:25px;width:min(330px,92%)}
 .service-reveal-panel{padding:0 24px 18px;width:min(330px,92%);color:var(--hellgrau)}
 .service-reveal-title a{text-decoration:none;pointer-events:auto}.service-reveal-title a::after{content:"";position:absolute;inset:-900px -900px -80px}
-.service-reveal-block:focus-within{outline:3px solid var(--aktion);outline-offset:3px}
+html.tastatur .service-reveal-block:focus-within{outline:3px solid var(--aktion);outline-offset:3px}
 .mobile-services-photo-placeholder{display:none}
 .service-reveal-block:first-child img{object-position:70% 50%}
 @media(max-width:760px){.service-reveal-list{grid-template-columns:minmax(0,1fr);grid-auto-rows:300px}}
@@ -228,7 +228,7 @@ svg g[stroke=currentColor]{stroke-width:1.5}
 .scenario-slider{margin-top:clamp(26px,3vw,40px)}
 .scenario-slider-track{--n:3;--abstand:clamp(12px,1.4vw,20px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1)*var(--abstand))/var(--n));gap:var(--abstand);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .scenario-feature-aside{display:flex;flex-direction:column;align-items:flex-end;gap:20px}
-@media(max-width:1000px){.scenario-slider-track{--n:2}}
+
 @media(max-width:760px){.scenario-feature-aside{flex-flow:row wrap;align-items:center;width:100%}.scenario-feature-aside .scenario-slider-controls{margin-left:auto}}
 .scenario-slider-track::-webkit-scrollbar{display:none}
 .infill-case{display:block;background:#fff;padding:26px 24px 28px;text-decoration:none;scroll-snap-align:start}
@@ -673,8 +673,50 @@ html.tastatur .scope-item summary:focus{outline-color:var(--ink);outline-offset:
  .schmal .eb-kasten-mehr > div:hover dt{color:inherit}
 }
 
-/* Nachverdichtung und Aufstockung: drei einzelne Kästen, Überschrift dauerhaft blau, Dauer und Anrechnung klein */
+/* Startseite, Nachverdichtung und Aufstockung: drei einzelne Kästen, Überschrift dauerhaft blau, Dauer und Anrechnung klein */
 .eb-klein{display:block;margin-top:8px;line-height:1.5}
-.kurz .eb-package h3{background:var(--blau);color:#fff;border-bottom-color:var(--blau)}
-@media(min-width:801px){.kurz .eb-grid{column-gap:20px;border:0}.kurz .eb-package h3{font-size:clamp(14px,1.85vw,24px);white-space:nowrap}.kurz .eb-package,.kurz .eb-package + .eb-package{border:1px solid var(--ink)}}
+.eb-packages .eb-package h3{background:var(--blau);color:#fff;border-bottom-color:var(--blau)}
+@media(min-width:801px){.eb-packages .eb-grid{column-gap:20px;border:0}.eb-packages .eb-package h3{font-size:clamp(14px,1.85vw,24px);white-space:nowrap}.eb-packages .eb-package,.eb-packages .eb-package + .eb-package{border:1px solid var(--ink)}}
+
+/* Karussell am Computer: die mittlere von drei Kacheln ist blau */
+@media(min-width:821px){
+ .scenario-slider-track .infill-case.infill-case{transition:background .22s,color .22s}
+ .scenario-slider-track .infill-case.infill-case.aktuell{background:var(--blau);color:#fff}
+ .scenario-slider-track .infill-case.infill-case.aktuell p{color:#fff}
+ .scenario-slider-track .infill-case.infill-case.aktuell .infill-new-volume{fill:#fff;stroke:#fff;fill-opacity:.4;stroke-dasharray:none;stroke-width:2.6}
+}
+@media(min-width:821px) and (max-width:1000px){.scenario-slider-track .infill-case{padding:20px 18px 22px}.infill-case h3{font-size:18px}}
+
+/* Mobil: Unsere Schwerpunkte als quadratisches Raster 2 x 2 */
+@media(max-width:760px){
+ .service-reveal-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px}
+ .service-reveal-block:nth-child(n){height:auto;aspect-ratio:1;min-width:0;border:1px solid var(--ink);background:#fff}
+ .service-reveal-title,.service-reveal-panel{width:100%}
+ .service-reveal-title{font-size:clamp(11.5px,3.6vw,19px);line-height:1.25;padding:8px 10px 2px;white-space:nowrap}
+ .service-reveal-panel{padding:0 10px 11px;font-size:clamp(11px,3vw,16px);line-height:1.3}
+ .service-reveal-panel p{font-size:inherit;line-height:inherit}
+}
+
+/* Fotokacheln schwarz-weiß, beim Darüberfahren oder Antippen farbig und leicht herangezoomt */
+.service-reveal-image img,.footer-service-menu-link img{filter:grayscale(1);transition:filter .4s ease-out,transform .5s ease-out}
+:is(.service-reveal-block,.footer-service-menu-link):active img,html.tastatur .service-reveal-block:focus-within img,html.tastatur .footer-service-menu-link:focus img{filter:grayscale(0);transform:scale(1.06)}
+@media(hover:hover){.service-reveal-block:hover img,.footer-service-menu-link:hover img{filter:grayscale(0);transform:scale(1.06)}}
+@media(min-width:801px) and (max-width:1100px){.eb-package .eb-button{padding-inline:6px;font-size:clamp(12.5px,1.5vw,16px);white-space:nowrap;text-align:center}.eb-package .eb-link{font-size:clamp(12px,1.45vw,16px);white-space:nowrap}}
+
+/* Elbhaus Chiffre: Überschriften der Klapptexte dauerhaft weiß auf Blau */
+.elbhaus-codes .scope-item,.elbhaus-codes .scope-item:first-of-type{border:0}
+.elbhaus-codes .scope-item + .scope-item{margin-top:6px}
+.elbhaus-codes .scope-item > summary,.elbhaus-codes .scope-item > summary:hover{background:var(--blau);color:#fff}
+
+/* Menüleiste blau mit weißer Schrift, am Handy auch das geöffnete Menü */
+header,header #primary-nav{background:var(--blau);color:#fff}
+header{border-bottom-color:var(--blau)}
+header .menu,header #primary-nav a{color:#fff}
+header .logo{filter:brightness(0) invert(1)}
+html.tastatur header :focus{outline-color:#fff}
+#primary-nav::before{background:rgba(255,255,255,.55)}
+/* Beim Scrollen schimmert der Inhalt leicht durch die Leiste */
+header{transition:background-color .3s,border-color .3s}
+header.is-scrolled:not(.menu-open){background-color:rgba(27,68,219,.95);border-bottom-color:transparent}
+@media(min-width:1101px){header #primary-nav{background:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
