@@ -393,7 +393,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 
 /* Fußbereich */
 .site-footer{background:var(--nebel);color:var(--ink);padding-block:clamp(56px,6.5vw,96px) 30px}
-.site-footer.nach-grau{padding-top:0}
+
 .site-footer a{text-decoration:none}
 /* Fotofelder: fünf gleich breite Felder, das Schild wird beim Darüberfahren blau */
 .footer-service-menu{display:flex;gap:clamp(8px,1vw,14px);height:clamp(300px,29vw,400px)}
@@ -765,4 +765,15 @@ main .potential-finder-result-back.ruhig.ruhig{background:#fff;color:var(--ink);
 .knowledge-sources p{margin:20px 0 0;font-size:15px;line-height:1.5;color:var(--grau)}
 .knowledge-prose ol{list-style:decimal;margin:0 0 1em;padding-left:1.4em;display:grid;gap:8px}
 .knowledge-editorial-list{row-gap:clamp(44px,5vw,72px)}
+/* Fußbereich ab den Leistungskacheln: durchgehend blau, Schrift und Logo weiß */
+.site-footer.footer-minimal{background:var(--blau);color:#fff;border-top:0}
+.site-footer.footer-minimal :is(.footer-minimal-main,.footer-minimal-legal) a,.site-footer.footer-minimal .footer-minimal-contact span{color:#fff}
+.site-footer.footer-minimal .footer-minimal-logo img{filter:brightness(0) invert(1)}
+.site-footer.footer-minimal a:focus-visible{outline-color:#fff}
+/* Mobil: Leistungskacheln unten als flache Querformate untereinander */
+@media(max-width:760px){
+ .footer-service-menu{grid-template-columns:minmax(0,1fr);grid-auto-rows:clamp(64px,17.5vw,104px);gap:8px}
+ .footer-service-menu-link:first-child{grid-column:auto}
+ .footer-service-menu-link[href="/machbarkeitsstudie/"] img{object-position:50% 38%}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
