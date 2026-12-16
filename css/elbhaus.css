@@ -747,4 +747,22 @@ main .potential-finder-result-back.ruhig.ruhig{background:#fff;color:var(--ink);
 /* Klapptexte am Handy: Feld unter dem Finger wird blau (Klasse aus js/elbhaus.js) */
 .scope-item > summary.beruehrt,.scope-item > summary:active{background:var(--feld);color:var(--feldtext)}
 .scope-item > summary{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* Fußbereich: links Logo, Telefon, E-Mail; ganz rechts Wissen und Kontakt */
+.footer-minimal-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px 24px;align-items:start}
+.footer-minimal-logo{grid-column:1;grid-row:2;display:block;justify-self:start}
+.footer-minimal-logo img{display:block;width:150px;height:auto;filter:none}
+.footer-minimal-contact{grid-column:1/-1;grid-row:3}
+.footer-minimal-contact a{white-space:nowrap}
+.footer-minimal-main{margin-top:clamp(28px,3vw,44px)}
+.footer-minimal-nav{grid-column:2;grid-row:1;justify-items:end;text-align:right}
+@media(max-width:760px){.footer-minimal-logo img{width:126px}}
+/* Desktop: Instagram auf Höhe der E-Mail-Adresse */
+@media(min-width:761px){.footer-minimal-contact{align-items:flex-end}.footer-minimal-instagram{display:block;line-height:0;margin:0 0 4px -24px}}
+/* Wissen: Quellenliste und nummerierte Schritte */
+.knowledge-sources ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.knowledge-sources a{overflow-wrap:anywhere}
+.knowledge-sources p{margin:20px 0 0;font-size:15px;line-height:1.5;color:var(--grau)}
+.knowledge-prose ol{list-style:decimal;margin:0 0 1em;padding-left:1.4em;display:grid;gap:8px}
+.knowledge-editorial-list{row-gap:clamp(44px,5vw,72px)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
