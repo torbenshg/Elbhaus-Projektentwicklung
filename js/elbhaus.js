@@ -217,7 +217,7 @@ window.elbhausMail = function (data, message, topic) {
       const situation = selectedSituation();
       const results = ideas[state.situation] || ideas.unclear;
       const inquiryText = `Anfrage über den Elbhaus-Potenzialfinder\nImmobilientyp: ${type[1]}\nAusgangssituation: ${situation[1]}\nMögliche Entwicklungsansätze: ${results.map(result => result[0]).join(', ')}`;
-      content.innerHTML = `<div class="potential-finder-final"><div class="potential-finder-final-results"><div class="potential-finder-results${results.length === 1 ? ' is-single' : ''}">${results.map(result => `<article class="potential-finder-result">${diagram(result[2])}<div><h3>${escapeHtml(result[0])}</h3><p>${escapeHtml(result[1])}</p></div></article>`).join('')}</div><p class="potential-finder-notice">Unverbindliche Orientierung – objektspezifische Prüfung erforderlich.</p></div><form class="potential-finder-form" aria-label="Kontaktanfrage zum ermittelten Entwicklungspotenzial"><div class="potential-finder-form-title">Objekt prüfen lassen</div><div class="form-field"><label for="finder-contact-name">Name <span aria-hidden="true">*</span></label><input id="finder-contact-name" name="name" autocomplete="name" maxlength="160" required></div><div class="form-field"><label for="finder-contact-phone">Telefon</label><input id="finder-contact-phone" name="telefon" type="tel" autocomplete="tel" maxlength="80"></div><div class="form-field"><label for="finder-contact-address">Objektadresse <span aria-hidden="true">*</span></label><input id="finder-contact-address" name="objektadresse" autocomplete="street-address" placeholder="Straße, Hausnummer, Ort" maxlength="300" required></div><input type="hidden" name="nachricht" value="${escapeHtml(inquiryText)}"><label class="potential-finder-consent"><input name="datenschutz" type="checkbox" required><span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> zur Kenntnis genommen. *</span></label><button class="submit potential-finder-submit" type="submit">E-Mail vorbereiten</button><p class="potential-finder-form-note">* Pflichtfelder. Sie senden die Nachricht selbst in Ihrem E-Mail-Programm ab.</p><p class="form-status" role="status" aria-live="polite"></p></form></div>`;
+      content.innerHTML = `<div class="potential-finder-final"><div class="potential-finder-final-results"><div class="potential-finder-results${results.length === 1 ? ' is-single' : ''}">${results.map(result => `<article class="potential-finder-result">${diagram(result[2])}<div><h3>${escapeHtml(result[0])}</h3><p>${escapeHtml(result[1])}</p></div></article>`).join('')}</div><p class="potential-finder-notice">Unverbindliche Orientierung – objektspezifische Prüfung erforderlich.</p></div><form class="potential-finder-form" aria-label="Kontaktanfrage zum ermittelten Entwicklungspotenzial"><div class="potential-finder-form-title">Objekt prüfen lassen</div><div class="form-field"><label for="finder-contact-name">Name <span aria-hidden="true">*</span></label><input id="finder-contact-name" name="name" autocomplete="name" maxlength="160" required></div><div class="form-field"><label for="finder-contact-phone">Telefon <span aria-hidden="true">*</span></label><input id="finder-contact-phone" name="telefon" type="tel" autocomplete="tel" maxlength="80" required pattern=".*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*" title="Bitte geben Sie Ihre Telefonnummer ein."></div><div class="form-field"><label for="finder-contact-address">Objektadresse <span aria-hidden="true">*</span></label><input id="finder-contact-address" name="objektadresse" autocomplete="street-address" placeholder="Straße, Hausnummer, Ort" maxlength="300" required></div><input type="hidden" name="nachricht" value="${escapeHtml(inquiryText)}"><label class="potential-finder-consent"><input name="datenschutz" type="checkbox" required><span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> zur Kenntnis genommen. *</span></label><button class="submit potential-finder-submit" type="submit">E-Mail vorbereiten</button><p class="potential-finder-form-note">* Pflichtfelder. Sie senden die Nachricht selbst in Ihrem E-Mail-Programm ab.</p><p class="form-status" role="status" aria-live="polite"></p></form></div>`;
       const form = content.querySelector('.potential-finder-form');
       form.addEventListener('submit', event => {
         event.preventDefault();
@@ -239,6 +239,8 @@ window.elbhausMail = function (data, message, topic) {
   }
 
   resultBack.addEventListener('click', goBack);
+  resultBack.addEventListener('click', () => resultBack.classList.add('ruhig'));
+  ['pointerenter', 'pointerdown', 'pointerleave'].forEach(name => resultBack.addEventListener(name, () => resultBack.classList.remove('ruhig')));
   progress.querySelectorAll('[data-stage]').forEach(button => {
     button.addEventListener('click', () => {
       if (button.disabled || Number(button.dataset.stage) === state.step) return;
@@ -440,6 +442,23 @@ document.querySelectorAll('.value-case').forEach(card => {
 // Umrandung nur zeigen, wenn mit der Tastatur navigiert wird
 document.addEventListener('keydown', event => { if (event.key === 'Tab') document.documentElement.classList.add('tastatur'); }, true);
 ['pointerdown', 'mousedown', 'touchstart'].forEach(name => document.addEventListener(name, () => document.documentElement.classList.remove('tastatur'), { capture: true, passive: true }));
+// Klapptexte am Handy: das Feld unter dem Finger wird blau, auch beim Darüberstreichen
+(function () {
+  let current = null;
+  const mark = summary => {
+    if (summary === current) return;
+    if (current) current.classList.remove('beruehrt');
+    current = summary;
+    if (current) current.classList.add('beruehrt');
+  };
+  const follow = event => {
+    const touch = event.touches[0], element = touch && document.elementFromPoint(touch.clientX, touch.clientY);
+    mark(element ? element.closest('.scope-item > summary') : null);
+  };
+  document.addEventListener('touchstart', follow, { passive: true });
+  document.addEventListener('touchmove', follow, { passive: true });
+  ['touchend', 'touchcancel'].forEach(name => document.addEventListener(name, () => mark(null), { passive: true }));
+})();
 // Mietdiagramm: Linien wachsen und Werte zählen hoch, sobald das Diagramm sichtbar ist
 document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
