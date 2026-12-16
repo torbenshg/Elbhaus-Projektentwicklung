@@ -1,35 +1,27 @@
 ELBHAUS – WEBSITE-PAKET
 
-Das Paket enthält acht HTML-Seiten sowie CSS, JavaScript, Bilder, lokale
-Schriften und den optionalen PHP-Endpunkt für das Kontaktformular.
+Das Paket enthält die HTML-Seiten sowie CSS, JavaScript, Bilder, lokale
+Schriften.
 
 VERÖFFENTLICHUNG
 - index.html ist die Startseite.
 - Alle Ordner unverändert hochladen, einschließlich projektentwicklung,
-  machbarkeitsstudie, nachverdichtung, aufstockung, kontakt, impressum und
+  schnellcheck, machbarkeitsstudie, nachverdichtung, aufstockung, kontakt, impressum und
   datenschutz. Sie enthalten jeweils eine index.html für die kurze Adresse.
 - Die Ordner css, js, images und fonts bleiben im Hauptverzeichnis.
 - Die Startseite verwendet /, Unterseiten beispielsweise /projektentwicklung/.
 - Frühere .html-Adressen leiten auf die neuen Adressen weiter.
 - Für GitHub Pages werden alle statischen Dateien veröffentlicht.
-- GitHub Pages führt contact.php nicht aus. Für einen echten Formularversand
-  ist dort ein externer Formulardienst oder ein eigener Server-Endpunkt nötig.
 
-MOBILE DARSTELLUNG
-- Die Grafiken der Bereiche „Was ist auf meinem Grundstück tatsächlich
-  möglich?“ und „Potenziale belastbar bewerten“ stehen mobil direkt unter
-  der jeweiligen Überschrift.
-- Die Pfeile der weiterführenden Links werden vollständig mit CSS-Linien
-  gezeichnet und drehen sich beim Anwählen nach rechts oben.
-- Die schematischen Grafiken auf der Startseite sowie auf den Seiten
-  Nachverdichtung und Aufstockung reagieren auf Maus und Touch.
+GESTALTUNG
+- Alle Gestaltungsregeln stehen in css/elbhaus.css, die Farben ganz oben.
+- Schrift und Linien sind schwarz, Flächen wie auf Instagram: Blau #1b44db, Hellgrau #f3f3f1. Gestrichelte Flächen zeigen neues Potenzial.
 
 KONTAKT
-- Ein Kontaktformular ist ausschließlich im Potenzialfinder vorhanden.
-- Kontaktaufnahme per Telefon unter 040 740 741 78 oder per E-Mail an
-  info@elbhaus-projekt.de.
-- Der Potenzialfinder zeigt die Ergebnisse direkt im Browser. Bei Absenden
-  des Formulars werden die Anfrage und die Auswahl an contact.php übermittelt.
+- Kontaktformulare stehen auf der Kontaktseite und im Potenzialfinder.
+- Beide öffnen eine fertige E-Mail im E-Mail-Programm des Besuchers, weil
+  GitHub Pages keine Formulare verarbeitet.
+- Links wie /kontakt/?anliegen=schnellcheck wählen das Anliegen vor.
 
 HINWEISE
 - Die FAQ befindet sich auf der Startseite.
