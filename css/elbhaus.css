@@ -228,7 +228,7 @@ svg g[stroke=currentColor]{stroke-width:1.5}
 .scenario-slider{margin-top:clamp(26px,3vw,40px)}
 .scenario-slider-track{--n:3;--abstand:clamp(12px,1.4vw,20px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1)*var(--abstand))/var(--n));gap:var(--abstand);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .scenario-feature-aside{display:flex;flex-direction:column;align-items:flex-end;gap:20px}
-@media(max-width:900px){.scenario-slider-track{--n:2}}
+@media(max-width:1000px){.scenario-slider-track{--n:2}}
 @media(max-width:760px){.scenario-feature-aside{flex-flow:row wrap;align-items:center;width:100%}.scenario-feature-aside .scenario-slider-controls{margin-left:auto}}
 .scenario-slider-track::-webkit-scrollbar{display:none}
 .infill-case{display:block;background:#fff;padding:26px 24px 28px;text-decoration:none;scroll-snap-align:start}
@@ -239,7 +239,7 @@ svg g[stroke=currentColor]{stroke-width:1.5}
 .scenario-slider-controls button:hover{background:var(--aktion)}.scenario-slider-controls svg{width:26px;height:20px}.scenario-prev svg{transform:scaleX(-1)}
 .scenario-slider-controls svg :is(path,line,polyline){stroke-width:1.8}
 .infill-scenarios{margin-top:var(--s)}
-@media(max-width:560px){.scenario-slider-track{--n:1}}
+@media(max-width:820px){.scenario-slider-track{--n:1}.infill-case-diagram svg{max-width:380px}}
 
 /* Wertbeispiele: Darstellung der ursprünglichen Website */
 .value-examples{background:#fff;padding-top:clamp(36px,4.5vw,64px)!important}
@@ -584,12 +584,65 @@ html.tastatur :focus{outline:3px solid var(--blau);outline-offset:3px}
 html.tastatur .scope-item summary:focus{outline-color:var(--ink);outline-offset:-3px}
 :is(.eb-form,.potential-finder-form) :is(input:not([type=checkbox]),select,textarea):focus,.knowledge-topic-field select:focus{border-bottom-color:var(--blau)!important}
 @media(max-width:820px){.project-sale-editorial .project-sale-accordions{order:1;margin-top:8px}.verkauf-folge{margin-top:8px}}
-/* Geschäftsführer mobil: Foto zwischen Name und Qualifikationen */
+/* Geschäftsführer mobil: Foto zwischen Überschrift und Name */
 @media(max-width:820px){
  .management-editorial-row{display:flex;flex-direction:column;align-items:stretch}
  .management-editorial-copy,.management-bottom-stack,.management-editorial-information{display:contents}
- .management-editorial-portrait{order:1;width:100%;max-width:420px;margin:12px 0 0}
- .management-editorial-qualifications{order:2;margin-top:20px}
- .management-career{order:3;margin-top:22px}
+ .management-editorial-portrait{order:1;width:100%;max-width:420px;margin:18px 0 0}
+ .management-bottom-stack > h3{order:2;margin-top:20px}
+ .management-editorial-qualifications{order:3}
+ .management-career{order:4;margin-top:22px}
+}
+
+/* Karussell mobil: die angezeigte Kachel ist blau, beim Wischen hell, die nächste wird wieder blau */
+@media(max-width:820px){
+ .scenario-slider-track .infill-case.infill-case.infill-case{background:#fff;color:var(--ink);transition:background .22s,color .22s}
+ .infill-scenarios .scenario-slider-track .infill-case.infill-case.infill-case{background:var(--nebel)}
+ .scenario-slider-track .infill-case.infill-case.infill-case p{color:var(--grau)}
+ .scenario-slider-track .infill-case.infill-case.infill-case .infill-new-volume{fill:var(--blau);stroke:var(--blau);fill-opacity:.2}
+ .scenario-slider-track .infill-case.infill-case.infill-case.aktuell,.infill-scenarios .scenario-slider-track .infill-case.infill-case.infill-case.aktuell{background:var(--blau);color:#fff}
+ .scenario-slider-track .infill-case.infill-case.infill-case.aktuell p{color:#fff}
+ .scenario-slider-track .infill-case.infill-case.infill-case.aktuell .infill-new-volume{fill:#fff;stroke:#fff;fill-opacity:.4;stroke-dasharray:none;stroke-width:2.6}
+}
+
+/* Referenzen: nur mobil, unter Baurecht vor dem Verkauf */
+.referenzen{display:none}
+@media(max-width:820px){
+ .referenzen{display:block;background:var(--nebel);padding-block:clamp(44px,5.2vw,76px)}
+ .referenzen h2{font-size:clamp(28px,3.3vw,44px)}
+ .referenz-liste{display:grid;gap:14px;margin-top:22px}
+ .referenz{background:#fff}
+ .referenz-bild{aspect-ratio:3/2;background:var(--hellgrau)}.referenz-bild img{width:100%;height:100%;object-fit:cover}
+ .referenz-text{padding:20px 22px 24px}.referenz h3{font-size:21px}.referenz-ort{color:var(--grau);font-size:15px}
+ .referenz-text p + p{margin-top:10px;font-size:16px;line-height:1.5}
+}
+
+/* Mobil: Angebote als einzelne Kästen, Überschrift dauerhaft blau */
+@media(max-width:800px){
+ .eb-packages .eb-grid{display:grid;gap:20px;border:0}
+ .eb-packages .eb-package{border:1px solid var(--ink)}
+ .eb-packages .eb-package h3{background:var(--blau);color:#fff;border-bottom-color:var(--blau)}
+}
+/* Mobil: Bildfolge bei Baurecht vor dem Verkauf mit Grafik links und Titel rechts */
+@media(max-width:820px){
+ .verkauf-folge{grid-template-columns:minmax(0,1fr);gap:26px}
+ .verkauf-schritt{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:18px;align-items:center;padding-bottom:0}
+ .verkauf-schritt .ablauf-bild{padding-top:0}
+ .verkauf-schritt p{margin:0;font-size:18px}
+}
+
+/* Mobil: Dauer, Anrechnung und Nicht enthalten klein direkt unter der MwSt.-Zeile */
+@media(max-width:800px){
+ .eb-facts{display:flex;flex-direction:column;padding-bottom:var(--p)}
+ .eb-kasten-preis{display:contents}
+ .eb-kasten-preis h3{background:var(--blau);color:#fff;border-bottom-color:var(--blau)}
+ .eb-kasten-preis .eb-net{margin-bottom:0}
+ .eb-kasten-mehr{order:1;display:block;margin:10px var(--p) 0;color:var(--grau);font-size:15px;line-height:1.5}
+ .eb-kasten-mehr > div{padding:0}
+ .eb-kasten-mehr > div + div{margin-top:8px;border-top:0}
+ .eb-kasten-mehr :is(dt,dd){display:inline;margin:0;color:inherit;font-size:inherit;font-weight:400;line-height:inherit;letter-spacing:0}
+ .eb-kasten-mehr dt::after{content:": "}
+ .eb-kasten-preis .eb-link{order:2;margin-top:24px}
+ .eb-kasten-preis .eb-button,.eb-kasten-preis .eb-net + .eb-button{order:3;margin-top:20px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

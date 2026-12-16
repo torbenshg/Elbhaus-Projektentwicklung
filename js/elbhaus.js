@@ -307,12 +307,17 @@ document.querySelectorAll('.scenario-slider').forEach(slider => {
   const step = () => cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
   const jump = left => { track.style.scrollSnapType = 'none'; track.scrollLeft = left; track.style.scrollSnapType = ''; };
   let index = count, settle = 0;
+  // Angezeigte Kachel merken (mobil blau), die Kopien werden mitmarkiert
+  const all = Array.from(track.children);
+  const aligned = () => Math.abs(track.scrollLeft - Math.round(track.scrollLeft / step()) * step()) < 4;
+  const mark = current => all.forEach((card, i) => card.classList.toggle('aktuell', current !== null && i % count === current % count));
   const recentre = () => {
     const set = step() * count;
     if (!set) return;
     if (track.scrollLeft < set - 2) jump(track.scrollLeft + set);
     else if (track.scrollLeft >= 2 * set - 2) jump(track.scrollLeft - set);
     index = Math.round(track.scrollLeft / step());
+    if (aligned()) mark(index);
   };
   const move = direction => {
     clearTimeout(settle);
@@ -324,12 +329,13 @@ document.querySelectorAll('.scenario-slider').forEach(slider => {
   };
   track.addEventListener('scroll', () => {
     clearTimeout(settle);
+    if (!aligned()) mark(null);
     const set = step() * count;
     if (track.scrollLeft < step() * .5) jump(track.scrollLeft + set);
     else if (track.scrollLeft > track.scrollWidth - track.clientWidth - step() * .5) jump(track.scrollLeft - set);
-    settle = setTimeout(recentre, 160);
+    settle = setTimeout(recentre, 110);
   }, { passive: true });
-  const place = () => jump(index * step());
+  const place = () => { jump(index * step()); mark(index); };
   place(); window.addEventListener('resize', place);
   section.querySelector('.scenario-prev').addEventListener('click', () => move(-1));
   section.querySelector('.scenario-next').addEventListener('click', () => move(1));
