@@ -13,18 +13,13 @@ window.elbhausMail = function (data, message, topic) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     const data = new FormData(form);
+    data.set('objektadresse', data.get('strasse') + ', ' + data.get('plz') + ' ' + data.get('ort'));
     window.elbhausMail(data, String(data.get('nachricht') || ''), select.options[select.selectedIndex].text);
     form.querySelector('.eb-status').textContent = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie direkt an info@elbhaus-projekt.de.';
   });
 })();
 (function () {
-  const root = document.getElementById('elbhaus-potential-finder');
-  if (!root) return;
-
-  const content = root.querySelector('[data-finder-content]');
-  const progress = root.querySelector('[data-finder-progress]');
-  const resultBack = root.querySelector('[data-finder-result-back]');
-  const state = { step: 1, type: null, situation: null };
+  if (!document.getElementById('pf2')) return;
 
   const types = [
     ['efh', 'Einfamilienhaus', 'Haus mit eigenem Grundstück'],
@@ -73,7 +68,7 @@ window.elbhausMail = function (data, message, topic) {
     ],
     attic: [['Dachgeschossausbau', 'Prüfung zusätzlicher Wohnfläche oder neuer Wohneinheiten im Dachraum.', 'attic']],
     old: [
-      ['Anbau oder Erweiterung', 'Zusätzliche Nutzfläche am bestehenden Gebäude untersuchen.', 'change'],
+      ['Anbau oder Erweiterung', 'Zusätzliche Nutzfläche am bestehenden Gebäude untersuchen.', 'extension'],
       ['Ersatzneubau', 'Prüfen, ob ein Neubau eine sinnvollere Flächennutzung ermöglichen kann.', 'old'],
     ],
     sell: [
@@ -95,160 +90,81 @@ window.elbhausMail = function (data, message, topic) {
     outbuildings: [['Nebengebäude neu ordnen', 'Ersatz, Umbau oder alternative Nutzung der Fläche untersuchen.', 'outbuildings']],
   };
 
-  const diagramBodies = {
-    efhBase: '<path d="M40 106V51L90 18L140 51V106 M40 51H140 M81 106V78H99V106 M54 64H69V79H54Z M111 64H126V79H111Z M31 106H149"/>',
-    mfhBase: '<path d="M35 20H145V105H35Z M27 105H153 M51 36H66V51H51Z M83 36H98V51H83Z M114 36H129V51H114Z M51 62H66V77H51Z M83 62H98V77H83Z M114 62H129V77H114Z M78 105V84H102V105"/>',
-    landBase: '<path d="M15 100H165 M53 100V70 M127 100V62"/><path d="M53 70C37 70 35 50 47 45C44 31 63 24 70 37C82 34 88 50 79 58C81 67 68 74 61 68C59 70 56 70 53 70Z M127 62C113 62 110 45 120 40C117 27 135 21 142 33C153 30 160 45 151 53C153 61 140 68 134 61C132 62 129 62 127 62Z"/>',
-    garageBase: '<path d="M18 101H162 M27 59H73V101H27Z M81 59H127V101H81Z M35 70H65V101 M89 70H119V101 M137 76H158L164 88V101H132V88Z M139 88H160 M139 101a6 6 0 0 0 12 0 M150 101a6 6 0 0 0 12 0"/>',
-    otherBase: '<path d="M15 102H165 M22 43H84V102H22Z M36 58H50V72H36Z M57 58H71V72H57Z M42 102V81H64V102 M98 27H154V102H98Z M111 43H123V57H111Z M132 43H144V57H132Z M111 68H123V82H111Z M132 68H144V82H132Z"/>',
-    unclearChoice: '<rect x="9" y="11" width="162" height="98"/><text class="finder-symbol" x="90" y="76" text-anchor="middle" fill="currentColor" stroke="none" font-family="Montserrat, Arial, sans-serif" font-size="45" font-weight="200">§</text>',
-    unclearPotentialChoice: '<rect x="9" y="11" width="162" height="98"/><circle cx="84" cy="54" r="14"/><path d="M94 64L108 78"/>',
-    sellChoice: '<rect x="9" y="11" width="162" height="98"/><text class="finder-symbol" x="90" y="76" text-anchor="middle" fill="currentColor" stroke="none" font-family="Montserrat, Arial, sans-serif" font-size="45" font-weight="200">€</text>',
-    efh: '<path d="M9 11H171V109H9Z M20 69V43L47 24L74 43V69Z M20 43H74 M37 69V51H56V69 M16 76H79"/><path class="finder-potential" d="M105 34H157V82H105Z"/>',
-    mfh: '<path d="M35 42H145V108H35Z M30 112H150 M51 57H65V71H51Z M83 57H97V71H83Z M115 57H129V71H115Z M51 82H65V96H51Z M115 82H129V96H115Z M82 108V83H98V108"/><path class="finder-potential" d="M35 42V23L90 11L145 23V42Z"/>',
-    land: '<path d="M9 11H171V109H9Z M21 96H159 M29 20V100"/><path class="finder-potential" d="M78 31H141V78H78Z M91 44H106V59H91Z M116 44H131V59H116Z"/>',
-    garage: '<path d="M9 11H171V109H9Z M20 64H47V91H20Z M55 64H82V91H55Z M90 64H117V91H90Z M26 72H41 M61 72H76 M96 72H111"/><path class="finder-potential" d="M61 24H152V56H61Z"/>',
-    other: '<path d="M15 97H165 M23 45H85V97H23Z M38 60H51V74H38Z M58 60H71V74H58Z"/><path class="finder-potential" d="M85 60H153V97H85Z M101 71H116V84H101Z M126 71H141V84H126Z"/>',
-    garden: '<path d="M9 11H171V109H9Z M20 76V43L47 25L74 43V76Z M16 76H80"/><path class="finder-potential" d="M111 27H157V68H111Z M9 84H171"/>',
-    rear: '<path d="M9 11H171V109H9Z M20 71H70V97H20Z"/><path d="M81 88H150 M92 84l8 4-8 4"/><path class="finder-potential" d="M112 24H158V58H112Z"/>',
-    attic: '<path d="M29 50H151V108H29Z M24 108H156 M47 66H62V81H47Z M82.5 66H97.5V81H82.5Z M118 66H133V81H118Z"/><path class="finder-potential" d="M29 50L90 14L151 50Z M76 36V23H104V36"/>',
-    old: '<path d="M10 105H170 M22 58H75V105H22Z M34 72H48V86H34Z"/><path class="finder-potential" d="M98 24H158V105H98Z M111 39H126V54H111Z M135 39H150V54H135Z"/>',
-    sell: '<path d="M9 11H171V109H9Z M22 69H76V97H22Z"/><path class="finder-potential" d="M105 29H158V71H105Z M15 82H165"/><path d="M138 17l7 7 14-16"/>',
-    flat: '<path d="M22 50H158V108H22Z M17 108H163 M42 66H57V81H42Z M82.5 66H97.5V81H82.5Z M123 66H138V81H123Z"/><path class="finder-potential" d="M46 21H134V50H46Z"/>',
-    yard: '<path d="M9 11H171V109H9Z M19 23H161V40H19Z M19 40H37V97H19Z M143 40H161V97H143Z"/><path class="finder-potential" d="M68 60H112V86H68Z"/>',
-    gap: '<path d="M10 106H170 M17 41H62V106H17Z M119 27H164V106H119Z"/><path class="finder-potential" d="M68 54H113V106H68Z"/>',
-    unclear: '<path d="M9 11H171V109H9Z M21 73H75V97H21Z"/><path class="finder-potential" d="M102 29H157V73H102Z M9 82H171"/><path d="M127 45v12 M127 65v1"/>',
-    change: '<path d="M16 18H164V103H16Z M16 58H164 M70 18V58 M118 58V103"/><path class="finder-potential" d="M70 58H118V103H70Z M36 38H52 M88 38H104"/>',
-    garages: '<path d="M9 11H171V109H9Z M18 70H49V97H18Z M56 70H87V97H56Z M94 70H125V97H94Z"/><path class="finder-potential" d="M45 24H151V61H45Z"/>',
-    parking: '<path d="M9 11H171V109H9Z M18 72H158 M40 72V101 M72 72V101 M104 72V101 M136 72V101"/><path class="finder-potential" d="M47 23H144V61H47Z"/>',
-    outbuildings: '<path d="M9 11H171V109H9Z M20 57H72V97H20Z"/><path class="finder-potential" d="M97 35H157V97H97Z"/>',
-  };
+  const diagramBodies = {"efhBase": "<svg class=\"iso\" viewBox=\"-86.5 -60.4 180 118\" aria-hidden=\"true\"><path class=\"b l\" d=\"M-35.2 20.4L7 44.8L7 5.7L-35.2 -18.7Z\"/><path class=\"b r\" d=\"M42.3 24.4L7 44.8L7 5.7L42.3 -14.7Z\"/><path class=\"f\" d=\"M-31.4 17.9L-25 21.6L-25 11.4L-31.4 7.7ZM-17.3 30.7L-10.9 34.4L-10.9 19.5L-17.3 15.9ZM-3.2 34.2L3.2 37.9L3.2 27.7L-3.2 24Z\"/><path class=\"f\" d=\"M36.7 23L30.3 26.7L30.3 16.5L36.7 12.8ZM19 33.2L12.7 36.8L12.7 26.7L19 23Z\"/><path class=\"f\" d=\"M-31.4 -1.6L-25 2L-25 -8.1L-31.4 -11.8ZM-17.3 6.5L-10.9 10.2L-10.9 0L-17.3 -3.7ZM-3.2 14.7L3.2 18.3L3.2 8.1L-3.2 4.5Z\"/><path class=\"f\" d=\"M36.7 3.5L30.3 7.1L30.3 -3.1L36.7 -6.7ZM19 13.6L12.7 17.3L12.7 7.1L19 3.5Z\"/><path class=\"b o\" d=\"M0 -39.1L42.3 -14.7L24.7 -22.4L-17.6 -46.8Z\"/><path class=\"b r\" d=\"M42.3 -14.7L7 5.7L24.7 -22.4Z\"/><path class=\"b l\" d=\"M-35.2 -18.7L7 5.7L24.7 -22.4L-17.6 -46.8Z\"/><path class=\"f\" d=\"M27.8 -9.5L21.5 -5.9L21.5 -14.4L27.8 -18.1Z\"/><path class=\"b o\" d=\"M-5 -47.7L-0.1 -44.8L-5 -42L-9.9 -44.8Z\"/><path class=\"b l\" d=\"M-9.9 -36.7L-5 -33.8L-5 -42L-9.9 -44.8Z\"/><path class=\"b r\" d=\"M-0.1 -36.7L-5 -33.8L-5 -42L-0.1 -44.8Z\"/></svg>", "mfhBase": "<svg class=\"iso\" viewBox=\"-81 -56.4 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -46.6L53.8 -15.5L17.9 5.2L-35.9 -25.9Z\"/><path class=\"b l\" d=\"M-35.9 20.7L17.9 51.8L17.9 5.2L-35.9 -25.9Z\"/><path class=\"b r\" d=\"M53.8 31.1L17.9 51.8L17.9 5.2L53.8 -15.5Z\"/><path class=\"f\" d=\"M-30.3 21L-23.6 24.9L-23.6 15.3L-30.3 11.4ZM-12.3 34.3L-5.6 38.2L-5.6 25.6L-12.3 21.7ZM5.6 41.7L12.3 45.6L12.3 36L5.6 32.1Z\"/><path class=\"f\" d=\"M48.2 31.4L41.5 35.2L41.5 25.6L48.2 21.7ZM30.3 41.7L23.6 45.6L23.6 36L30.3 32.1Z\"/><path class=\"f\" d=\"M-30.3 5.5L-23.6 9.3L-23.6 -0.3L-30.3 -4.2ZM-12.3 15.8L-5.6 19.7L-5.6 10.1L-12.3 6.2ZM5.6 26.2L12.3 30.1L12.3 20.4L5.6 16.6Z\"/><path class=\"f\" d=\"M48.2 15.8L41.5 19.7L41.5 10.1L48.2 6.2ZM30.3 26.2L23.6 30.1L23.6 20.4L30.3 16.6Z\"/><path class=\"f\" d=\"M-30.3 -10.1L-23.6 -6.2L-23.6 -15.8L-30.3 -19.7ZM-12.3 0.3L-5.6 4.2L-5.6 -5.5L-12.3 -9.3ZM5.6 10.6L12.3 14.5L12.3 4.9L5.6 1Z\"/><path class=\"f\" d=\"M48.2 0.3L41.5 4.2L41.5 -5.5L48.2 -9.3ZM30.3 10.6L23.6 14.5L23.6 4.9L30.3 1Z\"/></svg>", "landBase": "<svg class=\"iso\" viewBox=\"-83.6 -25.1 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L70.5 40.7L12.8 74L-57.7 33.3Z\"/><path class=\"b l\" d=\"M-9.8 5a11.1 11.1 0 1 0 22.2 0a11.1 11.1 0 1 0 -22.2 0Z\"/><path class=\"li\" d=\"M1.3 24.4L1.3 6.1\"/><path class=\"b l\" d=\"M5.8 32.3a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0Z\"/><path class=\"li\" d=\"M15.4 50.3L15.4 33.3\"/></svg>", "garageBase": "<svg class=\"iso\" viewBox=\"-71.7 -39.5 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -17.9L67.7 21.2L36.7 39.1L-31 0Z\"/><path class=\"b l\" d=\"M-31 17.9L36.7 57L36.7 39.1L-31 0Z\"/><path class=\"b r\" d=\"M67.7 39.1L36.7 57L36.7 39.1L67.7 21.2Z\"/><path class=\"f\" d=\"M-28.2 19.5L-11.3 29.3L-11.3 15.5L-28.2 5.7ZM-5.6 32.6L11.3 42.3L11.3 28.5L-5.6 18.7ZM16.9 45.6L33.8 55.4L33.8 41.5L16.9 31.7Z\"/></svg>", "otherBase": "<svg class=\"iso\" viewBox=\"-73.8 -46 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -27.7L32.4 -9L-2.8 11.4L-35.2 -7.3Z\"/><path class=\"b l\" d=\"M-35.2 20.4L-2.8 39.1L-2.8 11.4L-35.2 -7.3Z\"/><path class=\"b r\" d=\"M32.4 18.7L-2.8 39.1L-2.8 11.4L32.4 -9Z\"/><path class=\"f\" d=\"M-30.7 14.9L-23.6 18.9L-23.6 7.5L-30.7 3.5ZM-14.5 24.2L-7.4 28.3L-7.4 16.9L-14.5 12.8Z\"/><path class=\"b o\" d=\"M32.4 -33.4L67.7 -13L32.4 7.3L-2.8 -13Z\"/><path class=\"b l\" d=\"M-2.8 39.1L32.4 59.4L32.4 7.3L-2.8 -13Z\"/><path class=\"b r\" d=\"M67.7 39.1L32.4 59.4L32.4 7.3L67.7 -13Z\"/><path class=\"f\" d=\"M2.5 35.2L9.5 39.3L9.5 27.1L2.5 23ZM20.1 45.4L27.1 49.5L27.1 37.2L20.1 33.2Z\"/><path class=\"f\" d=\"M62.4 35.2L55.3 39.3L55.3 27.1L62.4 23ZM44.8 45.4L37.7 49.5L37.7 37.2L44.8 33.2Z\"/><path class=\"f\" d=\"M2.5 9.2L9.5 13.2L9.5 1L2.5 -3.1ZM20.1 19.3L27.1 23.4L27.1 11.2L20.1 7.1Z\"/><path class=\"f\" d=\"M62.4 9.2L55.3 13.2L55.3 1L62.4 -3.1ZM44.8 19.3L37.7 23.4L37.7 11.2L44.8 7.1Z\"/></svg>", "unclearChoice": "<svg class=\"iso\" viewBox=\"-85.5 -24.6 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L64.1 37L9 68.8L-55.1 31.8Z\"/><text class=\"tx\" transform=\"matrix(0.866025 0.5 -0.866025 0.5 4.5 34.4)\" font-size=\"45.88\" text-anchor=\"middle\" y=\"16.5168\">§</text></svg>", "unclearPotentialChoice": "<svg class=\"iso\" viewBox=\"-85.5 -24.6 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L64.1 37L9 68.8L-55.1 31.8Z\"/><text class=\"tx\" transform=\"matrix(0.866025 0.5 -0.866025 0.5 4.5 34.4)\" font-size=\"45.88\" text-anchor=\"middle\" y=\"16.5168\">?</text></svg>", "sellChoice": "<svg class=\"iso\" viewBox=\"-85.5 -24.6 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L64.1 37L9 68.8L-55.1 31.8Z\"/><text class=\"tx\" transform=\"matrix(0.866025 0.5 -0.866025 0.5 4.5 34.4)\" font-size=\"45.88\" text-anchor=\"middle\" y=\"16.5168\">€</text></svg>", "efh": "<svg class=\"iso\" viewBox=\"-74 -28.5 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L96.1 55.5L32 92.5L-64.1 37Z\"/><path class=\"b l\" d=\"M-42.3 30.3L-3.8 52.5L-3.8 17L-42.3 -5.2Z\"/><path class=\"b r\" d=\"M28.2 34L-3.8 52.5L-3.8 17L28.2 -1.5Z\"/><path class=\"f\" d=\"M-38.8 28.1L-33 31.5L-33 22.2L-38.8 18.9ZM-26 39.8L-20.2 43.1L-20.2 29.6L-26 26.3ZM-13.1 42.9L-7.4 46.2L-7.4 37L-13.1 33.7Z\"/><path class=\"f\" d=\"M23.1 32.7L17.3 36.1L17.3 26.8L23.1 23.5ZM7 42L1.3 45.3L1.3 36.1L7 32.7Z\"/><path class=\"f\" d=\"M-38.8 10.4L-33 13.7L-33 4.4L-38.8 1.1ZM-26 17.8L-20.2 21.1L-20.2 11.8L-26 8.5ZM-13.1 25.2L-7.4 28.5L-7.4 19.2L-13.1 15.9Z\"/><path class=\"f\" d=\"M23.1 15L17.3 18.3L17.3 9.1L23.1 5.7ZM7 24.2L1.3 27.6L1.3 18.3L7 15Z\"/><path class=\"b o\" d=\"M-10.3 -23.7L28.2 -1.5L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"b r\" d=\"M28.2 -1.5L-3.8 17L12.2 -8.5Z\"/><path class=\"b l\" d=\"M-42.3 -5.2L-3.8 17L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"f\" d=\"M15.1 3.2L9.3 6.5L9.3 -1.3L15.1 -4.6Z\"/><path class=\"b o\" d=\"M-14.8 -31.5L-10.3 -28.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b l\" d=\"M-19.3 -21.5L-14.8 -18.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b r\" d=\"M-10.3 -21.5L-14.8 -18.9L-14.8 -26.3L-10.3 -28.9Z\"/><path class=\"st\" d=\"M51.3 29.6L-12.8 66.6\"/><path class=\"n o\" d=\"M45.5 7L75 24.1L41.7 43.3L12.2 26.3Z\"/><path class=\"n l\" d=\"M12.2 61.8L41.7 78.8L41.7 43.3L12.2 26.3Z\"/><path class=\"n r\" d=\"M75 59.6L41.7 78.8L41.7 43.3L75 24.1Z\"/><path class=\"nf\" d=\"M15.5 59.8L23.6 64.5L23.6 54.5L15.5 49.9ZM30.3 68.4L38.3 73L38.3 63L30.3 58.4Z\"/><path class=\"nf\" d=\"M70.7 58.2L62.6 62.8L62.6 52.8L70.7 48.2ZM54 67.8L46 72.4L46 62.4L54 57.8Z\"/><path class=\"nf\" d=\"M15.5 42.1L23.6 46.7L23.6 36.7L15.5 32.1ZM30.3 50.6L38.3 55.2L38.3 45.2L30.3 40.6Z\"/><path class=\"nf\" d=\"M70.7 40.4L62.6 45L62.6 35.1L70.7 30.4ZM54 50L46 54.7L46 44.7L54 40.1Z\"/></svg>", "mfh": "<svg class=\"iso\" viewBox=\"-77.2 -50.5 180 118\" aria-hidden=\"true\"><path class=\"b l\" d=\"M-38.5 22.2L25.6 59.2L25.6 26.6L-38.5 -10.4Z\"/><path class=\"b r\" d=\"M64.1 37L25.6 59.2L25.6 26.6L64.1 4.4Z\"/><path class=\"f\" d=\"M-33.6 21.3L-27.2 25L-27.2 16.1L-33.6 12.4ZM-17.6 34.2L-11.2 37.9L-11.2 25.3L-17.6 21.6ZM-1.6 39.8L4.8 43.5L4.8 34.6L-1.6 30.9ZM14.4 49L20.8 52.7L20.8 43.8L14.4 40.1Z\"/><path class=\"f\" d=\"M57.7 37L51.3 40.7L51.3 31.8L57.7 28.1ZM38.5 48.1L32 51.8L32 42.9L38.5 39.2Z\"/><path class=\"f\" d=\"M-33.6 5L-27.2 8.7L-27.2 -0.2L-33.6 -3.9ZM-17.6 14.2L-11.2 17.9L-11.2 9.1L-17.6 5.4ZM-1.6 23.5L4.8 27.2L4.8 18.3L-1.6 14.6ZM14.4 32.7L20.8 36.4L20.8 27.6L14.4 23.9Z\"/><path class=\"f\" d=\"M57.7 20.7L51.3 24.4L51.3 15.5L57.7 11.8ZM38.5 31.8L32 35.5L32 26.6L38.5 22.9Z\"/><path class=\"n o\" d=\"M0 -32.6L64.1 4.4L44.9 -5.2L-19.2 -42.2Z\"/><path class=\"n r\" d=\"M64.1 4.4L25.6 26.6L44.9 -5.2Z\"/><path class=\"n l\" d=\"M-38.5 -10.4L25.6 26.6L44.9 -5.2L-19.2 -42.2Z\"/><path class=\"nf\" d=\"M48.7 8.1L41 12.6L41 4.4L48.7 0Z\"/><path class=\"nf\" d=\"M-23.1 -15.8L-16.7 -12.1L-9.6 -23.8L-16 -27.5ZM-3.2 -4.3L3.2 -0.6L10.3 -12.3L3.8 -16ZM16.7 7.2L23.1 10.9L30.1 -0.8L23.7 -4.5Z\"/></svg>", "land": "<svg class=\"iso\" viewBox=\"-83.6 -31.2 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L70.5 40.7L12.8 74L-57.7 33.3Z\"/><path class=\"n o\" d=\"M6.4 -18.5L42.3 2.2L9 21.5L-26.9 0.7Z\"/><path class=\"n l\" d=\"M-26.9 36.3L9 57L9 21.5L-26.9 0.7Z\"/><path class=\"n r\" d=\"M42.3 37.7L9 57L9 21.5L42.3 2.2Z\"/><path class=\"nf\" d=\"M-21.9 35.2L-13.9 39.9L-13.9 29.9L-21.9 25.3ZM-4 45.6L4 50.2L4 40.2L-4 35.6Z\"/><path class=\"nf\" d=\"M38 36.4L30 41L30 31L38 26.4ZM21.3 46L13.3 50.6L13.3 40.6L21.3 36Z\"/><path class=\"nf\" d=\"M-21.9 17.5L-13.9 22.1L-13.9 12.1L-21.9 7.5ZM-4 27.8L4 32.5L4 22.5L-4 17.9Z\"/><path class=\"nf\" d=\"M38 18.6L30 23.2L30 13.2L38 8.6ZM21.3 28.2L13.3 32.8L13.3 22.8L21.3 18.2Z\"/></svg>", "garage": "<svg class=\"iso\" viewBox=\"-82 -17 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L89.7 51.8L16 94.4L-73.7 42.6Z\"/><path class=\"n o\" d=\"M28.2 -10.4L74.3 16.3L42.3 34.8L-3.8 8.1Z\"/><path class=\"n l\" d=\"M-3.8 42.2L42.3 68.8L42.3 34.8L-3.8 8.1Z\"/><path class=\"n r\" d=\"M74.3 50.3L42.3 68.8L42.3 34.8L74.3 16.3Z\"/><path class=\"nf\" d=\"M0 40.7L7.7 45.1L7.7 35.5L0 31.1ZM15.4 49.6L23.1 54L23.1 44.4L15.4 40ZM30.8 58.5L38.5 62.9L38.5 53.3L30.8 48.8Z\"/><path class=\"nf\" d=\"M70.2 49L62.5 53.5L62.5 43.8L70.2 39.4ZM54.2 58.3L46.5 62.7L46.5 53.1L54.2 48.7Z\"/><path class=\"nf\" d=\"M0 23.7L7.7 28.1L7.7 18.5L0 14.1ZM15.4 32.6L23.1 37L23.1 27.4L15.4 22.9ZM30.8 41.4L38.5 45.9L38.5 36.3L30.8 31.8Z\"/><path class=\"nf\" d=\"M70.2 32L62.5 36.4L62.5 26.8L70.2 22.4ZM54.2 41.3L46.5 45.7L46.5 36.1L54.2 31.6Z\"/><path class=\"b o\" d=\"M-42.3 17L15.4 50.3L-3.8 61.4L-61.5 28.1Z\"/><path class=\"b l\" d=\"M-61.5 42.9L-3.8 76.2L-3.8 61.4L-61.5 28.1Z\"/><path class=\"b r\" d=\"M15.4 65.1L-3.8 76.2L-3.8 61.4L15.4 50.3Z\"/><path class=\"f\" d=\"M-59.3 44.2L-44.5 52.7L-44.5 41.3L-59.3 32.7ZM-40.1 55.3L-25.3 63.8L-25.3 52.4L-40.1 43.8ZM-20.8 66.4L-6.1 74.9L-6.1 63.5L-20.8 54.9Z\"/></svg>", "other": "<svg class=\"iso\" viewBox=\"-65.6 -50.9 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -45.9L24.4 -31.8L-5.1 -14.8L-29.5 -28.9Z\"/><path class=\"b l\" d=\"M-29.5 17L-5.1 31.1L-5.1 -14.8L-29.5 -28.9Z\"/><path class=\"b r\" d=\"M24.4 14.1L-5.1 31.1L-5.1 -14.8L24.4 -31.8Z\"/><path class=\"f\" d=\"M-26.3 15.3L-20.5 18.6L-20.5 10.5L-26.3 7.2ZM-14.1 22.3L-8.3 25.7L-8.3 17.5L-14.1 14.2Z\"/><path class=\"f\" d=\"M-26.3 0.1L-20.5 3.4L-20.5 -4.7L-26.3 -8.1ZM-14.1 7.1L-8.3 10.4L-8.3 2.3L-14.1 -1Z\"/><path class=\"f\" d=\"M-26.3 -15.2L-20.5 -11.8L-20.5 -20L-26.3 -23.3ZM-14.1 -8.1L-8.3 -4.8L-8.3 -12.9L-14.1 -16.3Z\"/><path class=\"n o\" d=\"M24.4 -28.1L53.8 -11.1L24.4 5.9L-5.1 -11.1Z\"/><path class=\"n l\" d=\"M-5.1 31.1L24.4 48.1L24.4 5.9L-5.1 -11.1Z\"/><path class=\"n r\" d=\"M53.8 31.1L24.4 48.1L24.4 5.9L53.8 -11.1Z\"/><path class=\"nf\" d=\"M-0.8 30.6L5.3 34.1L5.3 26L-0.8 22.5ZM13.9 39.1L20 42.6L20 34.5L13.9 31Z\"/><path class=\"nf\" d=\"M-0.8 16.6L5.3 20.1L5.3 11.9L-0.8 8.4ZM13.9 25.1L20 28.6L20 20.4L13.9 16.9Z\"/><path class=\"nf\" d=\"M-0.8 2.5L5.3 6L5.3 -2.1L-0.8 -5.6ZM13.9 11L20 14.5L20 6.4L13.9 2.9Z\"/><path class=\"b o\" d=\"M53.8 -18.5L78.2 -4.4L48.7 12.6L24.4 -1.5Z\"/><path class=\"b l\" d=\"M24.4 48.1L48.7 62.2L48.7 12.6L24.4 -1.5Z\"/><path class=\"b r\" d=\"M78.2 45.1L48.7 62.2L48.7 12.6L78.2 -4.4Z\"/><path class=\"f\" d=\"M27.6 45.9L33.3 49.2L33.3 41.1L27.6 37.7ZM39.7 52.9L45.5 56.2L45.5 48.1L39.7 44.8Z\"/><path class=\"f\" d=\"M73.7 43.7L67.9 47L67.9 38.8L73.7 35.5ZM59 52.2L53.2 55.5L53.2 47.4L59 44Z\"/><path class=\"f\" d=\"M27.6 29.6L33.3 32.9L33.3 24.8L27.6 21.5ZM39.7 36.6L45.5 40L45.5 31.8L39.7 28.5Z\"/><path class=\"f\" d=\"M73.7 27.4L67.9 30.7L67.9 22.6L73.7 19.2ZM59 35.9L53.2 39.2L53.2 31.1L59 27.7Z\"/><path class=\"f\" d=\"M27.6 13.3L33.3 16.6L33.3 8.5L27.6 5.2ZM39.7 20.4L45.5 23.7L45.5 15.5L39.7 12.2Z\"/><path class=\"f\" d=\"M73.7 11.1L67.9 14.4L67.9 6.3L73.7 3ZM59 19.6L53.2 22.9L53.2 14.8L59 11.5Z\"/></svg>", "garden": "<svg class=\"iso\" viewBox=\"-74 -28.5 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L96.1 55.5L32 92.5L-64.1 37Z\"/><path class=\"b l\" d=\"M-42.3 30.3L-3.8 52.5L-3.8 17L-42.3 -5.2Z\"/><path class=\"b r\" d=\"M28.2 34L-3.8 52.5L-3.8 17L28.2 -1.5Z\"/><path class=\"f\" d=\"M-38.8 28.1L-33 31.5L-33 22.2L-38.8 18.9ZM-26 39.8L-20.2 43.1L-20.2 29.6L-26 26.3ZM-13.1 42.9L-7.4 46.2L-7.4 37L-13.1 33.7Z\"/><path class=\"f\" d=\"M23.1 32.7L17.3 36.1L17.3 26.8L23.1 23.5ZM7 42L1.3 45.3L1.3 36.1L7 32.7Z\"/><path class=\"f\" d=\"M-38.8 10.4L-33 13.7L-33 4.4L-38.8 1.1ZM-26 17.8L-20.2 21.1L-20.2 11.8L-26 8.5ZM-13.1 25.2L-7.4 28.5L-7.4 19.2L-13.1 15.9Z\"/><path class=\"f\" d=\"M23.1 15L17.3 18.3L17.3 9.1L23.1 5.7ZM7 24.2L1.3 27.6L1.3 18.3L7 15Z\"/><path class=\"b o\" d=\"M-10.3 -23.7L28.2 -1.5L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"b r\" d=\"M28.2 -1.5L-3.8 17L12.2 -8.5Z\"/><path class=\"b l\" d=\"M-42.3 -5.2L-3.8 17L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"f\" d=\"M15.1 3.2L9.3 6.5L9.3 -1.3L15.1 -4.6Z\"/><path class=\"b o\" d=\"M-14.8 -31.5L-10.3 -28.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b l\" d=\"M-19.3 -21.5L-14.8 -18.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b r\" d=\"M-10.3 -21.5L-14.8 -18.9L-14.8 -26.3L-10.3 -28.9Z\"/><path class=\"st\" d=\"M51.3 29.6L-12.8 66.6\"/><path class=\"n o\" d=\"M45.5 7L75 24.1L41.7 43.3L12.2 26.3Z\"/><path class=\"n l\" d=\"M12.2 61.8L41.7 78.8L41.7 43.3L12.2 26.3Z\"/><path class=\"n r\" d=\"M75 59.6L41.7 78.8L41.7 43.3L75 24.1Z\"/><path class=\"nf\" d=\"M15.5 59.8L23.6 64.5L23.6 54.5L15.5 49.9ZM30.3 68.4L38.3 73L38.3 63L30.3 58.4Z\"/><path class=\"nf\" d=\"M70.7 58.2L62.6 62.8L62.6 52.8L70.7 48.2ZM54 67.8L46 72.4L46 62.4L54 57.8Z\"/><path class=\"nf\" d=\"M15.5 42.1L23.6 46.7L23.6 36.7L15.5 32.1ZM30.3 50.6L38.3 55.2L38.3 45.2L30.3 40.6Z\"/><path class=\"nf\" d=\"M70.7 40.4L62.6 45L62.6 35.1L70.7 30.4ZM54 50L46 54.7L46 44.7L54 40.1Z\"/></svg>", "rear": "<svg class=\"iso\" viewBox=\"-111.7 -26.3 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L53.7 31L-43.4 87.1L-97.2 56.1Z\"/><path class=\"n o\" d=\"M1.1 -21.8L32 -4L3.4 12.5L-27.4 -5.3Z\"/><path class=\"n l\" d=\"M-27.4 26.4L3.4 44.2L3.4 12.5L-27.4 -5.3Z\"/><path class=\"n r\" d=\"M32 27.7L3.4 44.2L3.4 12.5L32 -4Z\"/><path class=\"nf\" d=\"M-23.3 25.3L-16.1 29.5L-16.1 20.5L-23.3 16.4ZM-7.9 34.2L-0.7 38.4L-0.7 29.5L-7.9 25.3Z\"/><path class=\"nf\" d=\"M28.4 26.3L21.3 30.4L21.3 21.5L28.4 17.4ZM14.1 34.6L7 38.7L7 29.8L14.1 25.7Z\"/><path class=\"nf\" d=\"M-23.3 9.5L-16.1 13.6L-16.1 4.7L-23.3 0.6ZM-7.9 18.4L-0.7 22.5L-0.7 13.6L-7.9 9.5Z\"/><path class=\"nf\" d=\"M28.4 10.5L21.3 14.6L21.3 5.7L28.4 1.6ZM14.1 18.7L7 22.9L7 13.9L14.1 9.8Z\"/><path class=\"b l\" d=\"M-81.2 54.8L-46.9 74.6L-46.9 42.9L-81.2 23.1Z\"/><path class=\"b r\" d=\"M-18.3 58.1L-46.9 74.6L-46.9 42.9L-18.3 26.4Z\"/><path class=\"f\" d=\"M-78 52.8L-72.9 55.8L-72.9 47.5L-78 44.6ZM-66.6 63.2L-61.4 66.2L-61.4 54.1L-66.6 51.1ZM-55.2 66L-50 69L-50 60.7L-55.2 57.8Z\"/><path class=\"f\" d=\"M-22.9 56.9L-28 59.9L-28 51.6L-22.9 48.7ZM-37.2 65.2L-42.3 68.1L-42.3 59.9L-37.2 56.9Z\"/><path class=\"f\" d=\"M-78 37L-72.9 39.9L-72.9 31.7L-78 28.7ZM-66.6 43.6L-61.4 46.5L-61.4 38.3L-66.6 35.3ZM-55.2 50.2L-50 53.1L-50 44.9L-55.2 41.9Z\"/><path class=\"f\" d=\"M-22.9 41.1L-28 44.1L-28 35.8L-22.9 32.8ZM-37.2 49.3L-42.3 52.3L-42.3 44.1L-37.2 41.1Z\"/><path class=\"b o\" d=\"M-52.6 6.6L-18.3 26.4L-32.6 20.1L-66.9 0.3Z\"/><path class=\"b r\" d=\"M-18.3 26.4L-46.9 42.9L-32.6 20.1Z\"/><path class=\"b l\" d=\"M-81.2 23.1L-46.9 42.9L-32.6 20.1L-66.9 0.3Z\"/><path class=\"f\" d=\"M-30 30.6L-35.2 33.5L-35.2 26.6L-30 23.6Z\"/><path class=\"b o\" d=\"M-56.6 -0.4L-52.6 1.9L-56.6 4.3L-60.6 1.9Z\"/><path class=\"b l\" d=\"M-60.6 8.5L-56.6 10.9L-56.6 4.3L-60.6 1.9Z\"/><path class=\"b r\" d=\"M-52.6 8.5L-56.6 10.9L-56.6 4.3L-52.6 1.9Z\"/></svg>", "attic": "<svg class=\"iso\" viewBox=\"-77.2 -50.5 180 118\" aria-hidden=\"true\"><path class=\"b l\" d=\"M-38.5 22.2L25.6 59.2L25.6 26.6L-38.5 -10.4Z\"/><path class=\"b r\" d=\"M64.1 37L25.6 59.2L25.6 26.6L64.1 4.4Z\"/><path class=\"f\" d=\"M-33.6 21.3L-27.2 25L-27.2 16.1L-33.6 12.4ZM-17.6 34.2L-11.2 37.9L-11.2 25.3L-17.6 21.6ZM-1.6 39.8L4.8 43.5L4.8 34.6L-1.6 30.9ZM14.4 49L20.8 52.7L20.8 43.8L14.4 40.1Z\"/><path class=\"f\" d=\"M57.7 37L51.3 40.7L51.3 31.8L57.7 28.1ZM38.5 48.1L32 51.8L32 42.9L38.5 39.2Z\"/><path class=\"f\" d=\"M-33.6 5L-27.2 8.7L-27.2 -0.2L-33.6 -3.9ZM-17.6 14.2L-11.2 17.9L-11.2 9.1L-17.6 5.4ZM-1.6 23.5L4.8 27.2L4.8 18.3L-1.6 14.6ZM14.4 32.7L20.8 36.4L20.8 27.6L14.4 23.9Z\"/><path class=\"f\" d=\"M57.7 20.7L51.3 24.4L51.3 15.5L57.7 11.8ZM38.5 31.8L32 35.5L32 26.6L38.5 22.9Z\"/><path class=\"n o\" d=\"M0 -32.6L64.1 4.4L44.9 -5.2L-19.2 -42.2Z\"/><path class=\"n r\" d=\"M64.1 4.4L25.6 26.6L44.9 -5.2Z\"/><path class=\"n l\" d=\"M-38.5 -10.4L25.6 26.6L44.9 -5.2L-19.2 -42.2Z\"/><path class=\"nf\" d=\"M48.7 8.1L41 12.6L41 4.4L48.7 0Z\"/><path class=\"nf\" d=\"M-23.1 -15.8L-16.7 -12.1L-9.6 -23.8L-16 -27.5ZM-3.2 -4.3L3.2 -0.6L10.3 -12.3L3.8 -16ZM16.7 7.2L23.1 10.9L30.1 -0.8L23.7 -4.5Z\"/></svg>", "old": "<svg class=\"iso\" viewBox=\"-90 -37.9 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L66.6 38.5L0 77L-66.6 38.5Z\"/><path class=\"n o\" d=\"M0 -34.8L42.3 -10.4L0 14.1L-42.3 -10.4Z\"/><path class=\"n l\" d=\"M-42.3 38.5L0 62.9L0 14.1L-42.3 -10.4Z\"/><path class=\"n r\" d=\"M42.3 38.5L0 62.9L0 14.1L42.3 -10.4Z\"/><path class=\"nf\" d=\"M-38.8 37L-31.7 41.1L-31.7 31.8L-38.8 27.7ZM-24.7 48.7L-17.6 52.7L-17.6 40L-24.7 35.9ZM-10.6 53.3L-3.5 57.4L-3.5 48.1L-10.6 44Z\"/><path class=\"nf\" d=\"M38.8 37L31.7 41.1L31.7 31.8L38.8 27.7ZM24.7 45.1L17.6 49.2L17.6 40L24.7 35.9ZM10.6 53.3L3.5 57.4L3.5 48.1L10.6 44Z\"/><path class=\"nf\" d=\"M-38.8 20.7L-31.7 24.8L-31.7 15.5L-38.8 11.5ZM-24.7 28.9L-17.6 32.9L-17.6 23.7L-24.7 19.6ZM-10.6 37L-3.5 41.1L-3.5 31.8L-10.6 27.7Z\"/><path class=\"nf\" d=\"M38.8 20.7L31.7 24.8L31.7 15.5L38.8 11.5ZM24.7 28.9L17.6 32.9L17.6 23.7L24.7 19.6ZM10.6 37L3.5 41.1L3.5 31.8L10.6 27.7Z\"/><path class=\"nf\" d=\"M-38.8 4.4L-31.7 8.5L-31.7 -0.7L-38.8 -4.8ZM-24.7 12.6L-17.6 16.7L-17.6 7.4L-24.7 3.3ZM-10.6 20.7L-3.5 24.8L-3.5 15.5L-10.6 11.5Z\"/><path class=\"nf\" d=\"M38.8 4.4L31.7 8.5L31.7 -0.7L38.8 -4.8ZM24.7 12.6L17.6 16.7L17.6 7.4L24.7 3.3ZM10.6 20.7L3.5 24.8L3.5 15.5L10.6 11.5Z\"/></svg>", "sell": "<svg class=\"iso\" viewBox=\"-74 -28.5 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L96.1 55.5L32 92.5L-64.1 37Z\"/><path class=\"b l\" d=\"M-42.3 30.3L-3.8 52.5L-3.8 17L-42.3 -5.2Z\"/><path class=\"b r\" d=\"M28.2 34L-3.8 52.5L-3.8 17L28.2 -1.5Z\"/><path class=\"f\" d=\"M-38.8 28.1L-33 31.5L-33 22.2L-38.8 18.9ZM-26 39.8L-20.2 43.1L-20.2 29.6L-26 26.3ZM-13.1 42.9L-7.4 46.2L-7.4 37L-13.1 33.7Z\"/><path class=\"f\" d=\"M23.1 32.7L17.3 36.1L17.3 26.8L23.1 23.5ZM7 42L1.3 45.3L1.3 36.1L7 32.7Z\"/><path class=\"f\" d=\"M-38.8 10.4L-33 13.7L-33 4.4L-38.8 1.1ZM-26 17.8L-20.2 21.1L-20.2 11.8L-26 8.5ZM-13.1 25.2L-7.4 28.5L-7.4 19.2L-13.1 15.9Z\"/><path class=\"f\" d=\"M23.1 15L17.3 18.3L17.3 9.1L23.1 5.7ZM7 24.2L1.3 27.6L1.3 18.3L7 15Z\"/><path class=\"b o\" d=\"M-10.3 -23.7L28.2 -1.5L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"b r\" d=\"M28.2 -1.5L-3.8 17L12.2 -8.5Z\"/><path class=\"b l\" d=\"M-42.3 -5.2L-3.8 17L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"f\" d=\"M15.1 3.2L9.3 6.5L9.3 -1.3L15.1 -4.6Z\"/><path class=\"b o\" d=\"M-14.8 -31.5L-10.3 -28.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b l\" d=\"M-19.3 -21.5L-14.8 -18.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b r\" d=\"M-10.3 -21.5L-14.8 -18.9L-14.8 -26.3L-10.3 -28.9Z\"/><path class=\"n st o\" d=\"M43.6 5.9L75.6 24.4L42.3 43.7L10.3 25.2Z\"/><path class=\"n st l\" d=\"M10.3 60.7L42.3 79.2L42.3 43.7L10.3 25.2Z\"/><path class=\"n st r\" d=\"M75.6 59.9L42.3 79.2L42.3 43.7L75.6 24.4Z\"/><text class=\"tx neu\" transform=\"matrix(0.866025 0.5 -0.866025 0.5 42.9 24.8)\" font-size=\"25.16\" text-anchor=\"middle\" y=\"9.0576\">€</text></svg>", "flat": "<svg class=\"iso\" viewBox=\"-77.2 -50.9 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -32.6L64.1 4.4L25.6 26.6L-38.5 -10.4Z\"/><path class=\"b l\" d=\"M-38.5 22.2L25.6 59.2L25.6 26.6L-38.5 -10.4Z\"/><path class=\"b r\" d=\"M64.1 37L25.6 59.2L25.6 26.6L64.1 4.4Z\"/><path class=\"f\" d=\"M-33.6 21.3L-27.2 25L-27.2 16.1L-33.6 12.4ZM-17.6 34.2L-11.2 37.9L-11.2 25.3L-17.6 21.6ZM-1.6 39.8L4.8 43.5L4.8 34.6L-1.6 30.9ZM14.4 49L20.8 52.7L20.8 43.8L14.4 40.1Z\"/><path class=\"f\" d=\"M57.7 37L51.3 40.7L51.3 31.8L57.7 28.1ZM38.5 48.1L32 51.8L32 42.9L38.5 39.2Z\"/><path class=\"f\" d=\"M-33.6 5L-27.2 8.7L-27.2 -0.2L-33.6 -3.9ZM-17.6 14.2L-11.2 17.9L-11.2 9.1L-17.6 5.4ZM-1.6 23.5L4.8 27.2L4.8 18.3L-1.6 14.6ZM14.4 32.7L20.8 36.4L20.8 27.6L14.4 23.9Z\"/><path class=\"f\" d=\"M57.7 20.7L51.3 24.4L51.3 15.5L57.7 11.8ZM38.5 31.8L32 35.5L32 26.6L38.5 22.9Z\"/><path class=\"n o\" d=\"M5.1 -42.9L53.8 -14.8L25.6 1.5L-23.1 -26.6Z\"/><path class=\"n l\" d=\"M-23.1 -10.4L25.6 17.8L25.6 1.5L-23.1 -26.6Z\"/><path class=\"n r\" d=\"M53.8 1.5L25.6 17.8L25.6 1.5L53.8 -14.8Z\"/><path class=\"nf\" d=\"M-20.1 -12L-9.8 -6L-9.8 -15.7L-20.1 -21.6ZM-3.8 -2.6L6.4 3.3L6.4 -6.3L-3.8 -12.2ZM12.4 6.8L22.6 12.7L22.6 3.1L12.4 -2.8Z\"/><path class=\"nf\" d=\"M44.9 3.3L34.6 9.2L34.6 -0.4L44.9 -6.3Z\"/></svg>", "yard": "<svg class=\"iso\" viewBox=\"-90 -21.7 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -16L78.4 29.3L63.7 37.8L-14.8 -7.5Z\"/><path class=\"b l\" d=\"M-14.8 8.5L63.7 53.8L63.7 37.8L-14.8 -7.5Z\"/><path class=\"b r\" d=\"M78.4 45.3L63.7 53.8L63.7 37.8L78.4 29.3Z\"/><path class=\"b o\" d=\"M-14.8 -7.5L0 1.1L-63.7 37.8L-78.4 29.3Z\"/><path class=\"b l\" d=\"M-78.4 45.3L-63.7 53.8L-63.7 37.8L-78.4 29.3Z\"/><path class=\"b r\" d=\"M0 17L-63.7 53.8L-63.7 37.8L0 1.1Z\"/><path class=\"n o\" d=\"M0 13.9L24.9 28.2L0 42.6L-24.9 28.2Z\"/><path class=\"n l\" d=\"M-24.9 47.4L0 61.8L0 42.6L-24.9 28.2Z\"/><path class=\"n r\" d=\"M24.9 47.4L0 61.8L0 42.6L24.9 28.2Z\"/><path class=\"nf\" d=\"M-21.6 48.2L-15.8 51.5L-15.8 44.3L-21.6 41ZM-9.1 55.3L-3.3 58.7L-3.3 51.5L-9.1 48.2Z\"/><path class=\"nf\" d=\"M21.6 48.2L15.8 51.5L15.8 44.3L21.6 41ZM9.1 55.3L3.3 58.7L3.3 51.5L9.1 48.2Z\"/><path class=\"nf\" d=\"M-21.6 38.6L-15.8 41.9L-15.8 34.7L-21.6 31.4ZM-9.1 45.8L-3.3 49.1L-3.3 41.9L-9.1 38.6Z\"/><path class=\"nf\" d=\"M21.6 38.6L15.8 41.9L15.8 34.7L21.6 31.4ZM9.1 45.8L3.3 49.1L3.3 41.9L9.1 38.6Z\"/><path class=\"b o\" d=\"M48.9 29.3L63.7 37.8L14.8 66.1L0 57.5Z\"/><path class=\"b l\" d=\"M0 73.5L14.8 82.1L14.8 66.1L0 57.5Z\"/><path class=\"b r\" d=\"M63.7 53.8L14.8 82.1L14.8 66.1L63.7 37.8Z\"/><path class=\"b o\" d=\"M-48.9 29.3L14.8 66.1L0 74.6L-63.7 37.8Z\"/><path class=\"b l\" d=\"M-63.7 53.8L0 90.6L0 74.6L-63.7 37.8Z\"/><path class=\"b r\" d=\"M14.8 82.1L0 90.6L0 74.6L14.8 66.1Z\"/><path class=\"f\" d=\"M75.1 42.4L70.5 45.1L70.5 38.7L75.1 36ZM63.9 48.9L59.3 51.5L59.3 45.1L63.9 42.5ZM52.7 55.3L48.1 58L48.1 51.6L52.7 48.9ZM41.5 61.8L36.9 64.5L36.9 58.1L41.5 55.4ZM30.3 68.3L25.7 70.9L25.7 64.5L30.3 61.9ZM19.1 74.7L14.5 77.4L14.5 71L19.1 68.4ZM7.9 81.2L3.3 83.9L3.3 77.5L7.9 74.8Z\"/><path class=\"f\" d=\"M-75.1 42.4L-70.5 45.1L-70.5 38.7L-75.1 36ZM-63.9 48.9L-59.3 51.5L-59.3 45.1L-63.9 42.5ZM-52.7 55.3L-48.1 58L-48.1 51.6L-52.7 48.9ZM-41.5 61.8L-36.9 64.5L-36.9 58.1L-41.5 55.4ZM-30.3 68.3L-25.7 70.9L-25.7 64.5L-30.3 61.9ZM-19.1 74.7L-14.5 77.4L-14.5 71L-19.1 68.4ZM-7.9 81.2L-3.3 83.9L-3.3 77.5L-7.9 74.8Z\"/></svg>", "gap": "<svg class=\"iso\" viewBox=\"-65.6 -50.9 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -45.9L24.4 -31.8L-5.1 -14.8L-29.5 -28.9Z\"/><path class=\"b l\" d=\"M-29.5 17L-5.1 31.1L-5.1 -14.8L-29.5 -28.9Z\"/><path class=\"b r\" d=\"M24.4 14.1L-5.1 31.1L-5.1 -14.8L24.4 -31.8Z\"/><path class=\"f\" d=\"M-26.3 15.3L-20.5 18.6L-20.5 10.5L-26.3 7.2ZM-14.1 22.3L-8.3 25.7L-8.3 17.5L-14.1 14.2Z\"/><path class=\"f\" d=\"M-26.3 0.1L-20.5 3.4L-20.5 -4.7L-26.3 -8.1ZM-14.1 7.1L-8.3 10.4L-8.3 2.3L-14.1 -1Z\"/><path class=\"f\" d=\"M-26.3 -15.2L-20.5 -11.8L-20.5 -20L-26.3 -23.3ZM-14.1 -8.1L-8.3 -4.8L-8.3 -12.9L-14.1 -16.3Z\"/><path class=\"n o\" d=\"M24.4 -28.1L53.8 -11.1L24.4 5.9L-5.1 -11.1Z\"/><path class=\"n l\" d=\"M-5.1 31.1L24.4 48.1L24.4 5.9L-5.1 -11.1Z\"/><path class=\"n r\" d=\"M53.8 31.1L24.4 48.1L24.4 5.9L53.8 -11.1Z\"/><path class=\"nf\" d=\"M-0.8 30.6L5.3 34.1L5.3 26L-0.8 22.5ZM13.9 39.1L20 42.6L20 34.5L13.9 31Z\"/><path class=\"nf\" d=\"M-0.8 16.6L5.3 20.1L5.3 11.9L-0.8 8.4ZM13.9 25.1L20 28.6L20 20.4L13.9 16.9Z\"/><path class=\"nf\" d=\"M-0.8 2.5L5.3 6L5.3 -2.1L-0.8 -5.6ZM13.9 11L20 14.5L20 6.4L13.9 2.9Z\"/><path class=\"b o\" d=\"M53.8 -18.5L78.2 -4.4L48.7 12.6L24.4 -1.5Z\"/><path class=\"b l\" d=\"M24.4 48.1L48.7 62.2L48.7 12.6L24.4 -1.5Z\"/><path class=\"b r\" d=\"M78.2 45.1L48.7 62.2L48.7 12.6L78.2 -4.4Z\"/><path class=\"f\" d=\"M27.6 45.9L33.3 49.2L33.3 41.1L27.6 37.7ZM39.7 52.9L45.5 56.2L45.5 48.1L39.7 44.8Z\"/><path class=\"f\" d=\"M73.7 43.7L67.9 47L67.9 38.8L73.7 35.5ZM59 52.2L53.2 55.5L53.2 47.4L59 44Z\"/><path class=\"f\" d=\"M27.6 29.6L33.3 32.9L33.3 24.8L27.6 21.5ZM39.7 36.6L45.5 40L45.5 31.8L39.7 28.5Z\"/><path class=\"f\" d=\"M73.7 27.4L67.9 30.7L67.9 22.6L73.7 19.2ZM59 35.9L53.2 39.2L53.2 31.1L59 27.7Z\"/><path class=\"f\" d=\"M27.6 13.3L33.3 16.6L33.3 8.5L27.6 5.2ZM39.7 20.4L45.5 23.7L45.5 15.5L39.7 12.2Z\"/><path class=\"f\" d=\"M73.7 11.1L67.9 14.4L67.9 6.3L73.7 3ZM59 19.6L53.2 22.9L53.2 14.8L59 11.5Z\"/></svg>", "unclear": "<svg class=\"iso\" viewBox=\"-74 -28.5 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L96.1 55.5L32 92.5L-64.1 37Z\"/><path class=\"b l\" d=\"M-42.3 30.3L-3.8 52.5L-3.8 17L-42.3 -5.2Z\"/><path class=\"b r\" d=\"M28.2 34L-3.8 52.5L-3.8 17L28.2 -1.5Z\"/><path class=\"f\" d=\"M-38.8 28.1L-33 31.5L-33 22.2L-38.8 18.9ZM-26 39.8L-20.2 43.1L-20.2 29.6L-26 26.3ZM-13.1 42.9L-7.4 46.2L-7.4 37L-13.1 33.7Z\"/><path class=\"f\" d=\"M23.1 32.7L17.3 36.1L17.3 26.8L23.1 23.5ZM7 42L1.3 45.3L1.3 36.1L7 32.7Z\"/><path class=\"f\" d=\"M-38.8 10.4L-33 13.7L-33 4.4L-38.8 1.1ZM-26 17.8L-20.2 21.1L-20.2 11.8L-26 8.5ZM-13.1 25.2L-7.4 28.5L-7.4 19.2L-13.1 15.9Z\"/><path class=\"f\" d=\"M23.1 15L17.3 18.3L17.3 9.1L23.1 5.7ZM7 24.2L1.3 27.6L1.3 18.3L7 15Z\"/><path class=\"b o\" d=\"M-10.3 -23.7L28.2 -1.5L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"b r\" d=\"M28.2 -1.5L-3.8 17L12.2 -8.5Z\"/><path class=\"b l\" d=\"M-42.3 -5.2L-3.8 17L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"f\" d=\"M15.1 3.2L9.3 6.5L9.3 -1.3L15.1 -4.6Z\"/><path class=\"b o\" d=\"M-14.8 -31.5L-10.3 -28.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b l\" d=\"M-19.3 -21.5L-14.8 -18.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b r\" d=\"M-10.3 -21.5L-14.8 -18.9L-14.8 -26.3L-10.3 -28.9Z\"/><path class=\"n st o\" d=\"M43.6 5.9L75.6 24.4L42.3 43.7L10.3 25.2Z\"/><path class=\"n st l\" d=\"M10.3 60.7L42.3 79.2L42.3 43.7L10.3 25.2Z\"/><path class=\"n st r\" d=\"M75.6 59.9L42.3 79.2L42.3 43.7L75.6 24.4Z\"/><text class=\"tx neu\" transform=\"matrix(0.866025 0.5 -0.866025 0.5 42.9 24.8)\" font-size=\"25.16\" text-anchor=\"middle\" y=\"9.0576\">?</text></svg>", "change": "<svg class=\"iso\" viewBox=\"-77.2 -53.8 180 118\" aria-hidden=\"true\"><path class=\"b o\" d=\"M0 -48.8L64.1 -11.8L25.6 10.4L-38.5 -26.6Z\"/><path class=\"b l\" d=\"M-38.5 22.2L25.6 59.2L25.6 10.4L-38.5 -26.6Z\"/><path class=\"b r\" d=\"M64.1 37L25.6 59.2L25.6 10.4L64.1 -11.8Z\"/><path class=\"n l\" d=\"M-38.5 5.9L25.6 42.9L25.6 26.6L-38.5 -10.4Z\"/><path class=\"n r\" d=\"M64.1 20.7L25.6 42.9L25.6 26.6L64.1 4.4Z\"/><path class=\"f\" d=\"M-33.6 21.3L-27.2 25L-27.2 16.1L-33.6 12.4ZM-17.6 30.5L-11.2 34.2L-11.2 25.3L-17.6 21.6ZM-1.6 39.8L4.8 43.5L4.8 34.6L-1.6 30.9ZM14.4 49L20.8 52.7L20.8 43.8L14.4 40.1Z\"/><path class=\"f\" d=\"M57.7 37L51.3 40.7L51.3 31.8L57.7 28.1ZM38.5 48.1L32 51.8L32 42.9L38.5 39.2Z\"/><path class=\"nf\" d=\"M-33.6 5L-27.2 8.7L-27.2 -0.2L-33.6 -3.9ZM-17.6 14.2L-11.2 17.9L-11.2 9.1L-17.6 5.4ZM-1.6 23.5L4.8 27.2L4.8 18.3L-1.6 14.6ZM14.4 32.7L20.8 36.4L20.8 27.6L14.4 23.9Z\"/><path class=\"nf\" d=\"M57.7 20.7L51.3 24.4L51.3 15.5L57.7 11.8ZM38.5 31.8L32 35.5L32 26.6L38.5 22.9Z\"/><path class=\"f\" d=\"M-33.6 -11.3L-27.2 -7.6L-27.2 -16.5L-33.6 -20.2ZM-17.6 -2L-11.2 1.7L-11.2 -7.2L-17.6 -10.9ZM-1.6 7.2L4.8 10.9L4.8 2L-1.6 -1.7ZM14.4 16.5L20.8 20.2L20.8 11.3L14.4 7.6Z\"/><path class=\"f\" d=\"M57.7 4.4L51.3 8.1L51.3 -0.7L57.7 -4.4ZM38.5 15.5L32 19.2L32 10.4L38.5 6.7Z\"/></svg>", "garages": "<svg class=\"iso\" viewBox=\"-82 -17 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L89.7 51.8L16 94.4L-73.7 42.6Z\"/><path class=\"n o\" d=\"M28.2 -10.4L74.3 16.3L42.3 34.8L-3.8 8.1Z\"/><path class=\"n l\" d=\"M-3.8 42.2L42.3 68.8L42.3 34.8L-3.8 8.1Z\"/><path class=\"n r\" d=\"M74.3 50.3L42.3 68.8L42.3 34.8L74.3 16.3Z\"/><path class=\"nf\" d=\"M0 40.7L7.7 45.1L7.7 35.5L0 31.1ZM15.4 49.6L23.1 54L23.1 44.4L15.4 40ZM30.8 58.5L38.5 62.9L38.5 53.3L30.8 48.8Z\"/><path class=\"nf\" d=\"M70.2 49L62.5 53.5L62.5 43.8L70.2 39.4ZM54.2 58.3L46.5 62.7L46.5 53.1L54.2 48.7Z\"/><path class=\"nf\" d=\"M0 23.7L7.7 28.1L7.7 18.5L0 14.1ZM15.4 32.6L23.1 37L23.1 27.4L15.4 22.9ZM30.8 41.4L38.5 45.9L38.5 36.3L30.8 31.8Z\"/><path class=\"nf\" d=\"M70.2 32L62.5 36.4L62.5 26.8L70.2 22.4ZM54.2 41.3L46.5 45.7L46.5 36.1L54.2 31.6Z\"/><path class=\"b o\" d=\"M-42.3 17L15.4 50.3L-3.8 61.4L-61.5 28.1Z\"/><path class=\"b l\" d=\"M-61.5 42.9L-3.8 76.2L-3.8 61.4L-61.5 28.1Z\"/><path class=\"b r\" d=\"M15.4 65.1L-3.8 76.2L-3.8 61.4L15.4 50.3Z\"/><path class=\"f\" d=\"M-59.3 44.2L-44.5 52.7L-44.5 41.3L-59.3 32.7ZM-40.1 55.3L-25.3 63.8L-25.3 52.4L-40.1 43.8ZM-20.8 66.4L-6.1 74.9L-6.1 63.5L-20.8 54.9Z\"/></svg>", "parking": "<svg class=\"iso\" viewBox=\"-82 -19.6 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L89.7 51.8L16 94.4L-73.7 42.6Z\"/><path class=\"n o\" d=\"M19.2 -15.5L74.3 16.3L41 35.5L-14.1 3.7Z\"/><path class=\"n l\" d=\"M-14.1 37.7L41 69.6L41 35.5L-14.1 3.7Z\"/><path class=\"n r\" d=\"M74.3 50.3L41 69.6L41 35.5L74.3 16.3Z\"/><path class=\"nf\" d=\"M-8.8 37.1L-1.1 41.6L-1.1 31.9L-8.8 27.5ZM9.6 47.7L17.3 52.2L17.3 42.6L9.6 38.1ZM28 58.3L35.7 62.8L35.7 53.2L28 48.7Z\"/><path class=\"nf\" d=\"M69.9 49.2L62.2 53.7L62.2 44L69.9 39.6ZM53.2 58.8L45.5 63.3L45.5 53.7L53.2 49.2Z\"/><path class=\"nf\" d=\"M-8.8 20.1L-1.1 24.5L-1.1 14.9L-8.8 10.5ZM9.6 30.7L17.3 35.2L17.3 25.5L9.6 21.1ZM28 41.3L35.7 45.8L35.7 36.1L28 31.7Z\"/><path class=\"nf\" d=\"M69.9 32.2L62.2 36.6L62.2 27L69.9 22.6ZM53.2 41.8L45.5 46.3L45.5 36.6L53.2 32.2Z\"/><path class=\"li\" d=\"M-41 35.5L-63.4 48.5M-23.7 45.5L-46.1 58.5M-6.4 55.5L-28.8 68.5M10.9 65.5L-11.5 78.4M28.2 75.5L5.8 88.4\"/></svg>", "outbuildings": "<svg class=\"iso\" viewBox=\"-74 -28.5 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M0 0L96.1 55.5L32 92.5L-64.1 37Z\"/><path class=\"b l\" d=\"M-42.3 30.3L-3.8 52.5L-3.8 17L-42.3 -5.2Z\"/><path class=\"b r\" d=\"M28.2 34L-3.8 52.5L-3.8 17L28.2 -1.5Z\"/><path class=\"f\" d=\"M-38.8 28.1L-33 31.5L-33 22.2L-38.8 18.9ZM-26 39.8L-20.2 43.1L-20.2 29.6L-26 26.3ZM-13.1 42.9L-7.4 46.2L-7.4 37L-13.1 33.7Z\"/><path class=\"f\" d=\"M23.1 32.7L17.3 36.1L17.3 26.8L23.1 23.5ZM7 42L1.3 45.3L1.3 36.1L7 32.7Z\"/><path class=\"f\" d=\"M-38.8 10.4L-33 13.7L-33 4.4L-38.8 1.1ZM-26 17.8L-20.2 21.1L-20.2 11.8L-26 8.5ZM-13.1 25.2L-7.4 28.5L-7.4 19.2L-13.1 15.9Z\"/><path class=\"f\" d=\"M23.1 15L17.3 18.3L17.3 9.1L23.1 5.7ZM7 24.2L1.3 27.6L1.3 18.3L7 15Z\"/><path class=\"b o\" d=\"M-10.3 -23.7L28.2 -1.5L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"b r\" d=\"M28.2 -1.5L-3.8 17L12.2 -8.5Z\"/><path class=\"b l\" d=\"M-42.3 -5.2L-3.8 17L12.2 -8.5L-26.3 -30.7Z\"/><path class=\"f\" d=\"M15.1 3.2L9.3 6.5L9.3 -1.3L15.1 -4.6Z\"/><path class=\"b o\" d=\"M-14.8 -31.5L-10.3 -28.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b l\" d=\"M-19.3 -21.5L-14.8 -18.9L-14.8 -26.3L-19.3 -28.9Z\"/><path class=\"b r\" d=\"M-10.3 -21.5L-14.8 -18.9L-14.8 -26.3L-10.3 -28.9Z\"/><path class=\"n o\" d=\"M39.7 25.9L70.5 43.7L41 60.7L10.3 42.9Z\"/><path class=\"n l\" d=\"M10.3 62.2L41 79.9L41 60.7L10.3 42.9Z\"/><path class=\"n r\" d=\"M70.5 62.9L41 79.9L41 60.7L70.5 43.7Z\"/><path class=\"nf\" d=\"M13.9 59.7L21.9 64.3L21.9 54.3L13.9 49.7ZM29.3 68.5L37.3 73.2L37.3 63.2L29.3 58.6Z\"/><path class=\"nf\" d=\"M67.1 60.2L59.1 64.8L59.1 54.9L67.1 50.2ZM52.4 68.7L44.4 73.4L44.4 63.4L52.4 58.7Z\"/></svg>", "atticEfh": "<svg class=\"iso\" viewBox=\"-86.5 -60.4 180 118\" aria-hidden=\"true\"><path class=\"b l\" d=\"M-35.2 20.4L7 44.8L7 5.7L-35.2 -18.7Z\"/><path class=\"b r\" d=\"M42.3 24.4L7 44.8L7 5.7L42.3 -14.7Z\"/><path class=\"f\" d=\"M-31.4 17.9L-25 21.6L-25 11.4L-31.4 7.7ZM-17.3 30.7L-10.9 34.4L-10.9 19.5L-17.3 15.9ZM-3.2 34.2L3.2 37.9L3.2 27.7L-3.2 24Z\"/><path class=\"f\" d=\"M36.7 23L30.3 26.7L30.3 16.5L36.7 12.8ZM19 33.2L12.7 36.8L12.7 26.7L19 23Z\"/><path class=\"f\" d=\"M-31.4 -1.6L-25 2L-25 -8.1L-31.4 -11.8ZM-17.3 6.5L-10.9 10.2L-10.9 0L-17.3 -3.7ZM-3.2 14.7L3.2 18.3L3.2 8.1L-3.2 4.5Z\"/><path class=\"f\" d=\"M36.7 3.5L30.3 7.1L30.3 -3.1L36.7 -6.7ZM19 13.6L12.7 17.3L12.7 7.1L19 3.5Z\"/><path class=\"n o\" d=\"M0 -39.1L42.3 -14.7L24.7 -22.4L-17.6 -46.8Z\"/><path class=\"n r\" d=\"M42.3 -14.7L7 5.7L24.7 -22.4Z\"/><path class=\"n l\" d=\"M-35.2 -18.7L7 5.7L24.7 -22.4L-17.6 -46.8Z\"/><path class=\"nf\" d=\"M27.8 -9.6L21.5 -5.9L21.5 -14.4L27.8 -18.1Z\"/><path class=\"nf\" d=\"M-14.1 -20.3L-7.8 -16.6L-1.4 -26.7L-7.8 -30.4ZM0 -12.1L6.3 -8.5L12.7 -18.6L6.3 -22.3Z\"/><path class=\"b o\" d=\"M-5 -47.7L-0.1 -44.8L-5 -42L-9.9 -44.8Z\"/><path class=\"b l\" d=\"M-9.9 -36.7L-5 -33.8L-5 -42L-9.9 -44.8Z\"/><path class=\"b r\" d=\"M-0.1 -36.7L-5 -33.8L-5 -42L-0.1 -44.8Z\"/></svg>", "oldChoice": "<svg class=\"iso\" viewBox=\"-86.5 -52.3 180 118\" aria-hidden=\"true\"><path class=\"b l\" d=\"M-35.2 20.4L7 44.8L7 22.8L-35.2 -1.6Z\"/><path class=\"b r\" d=\"M42.3 24.4L7 44.8L7 22.8L42.3 2.4Z\"/><path class=\"f\" d=\"M-31.4 16.7L-25 20.4L-25 10.2L-31.4 6.5ZM-17.3 30.7L-10.9 34.4L-10.9 18.3L-17.3 14.7ZM-3.2 33L3.2 36.6L3.2 26.5L-3.2 22.8Z\"/><path class=\"f\" d=\"M36.7 21.8L30.3 25.4L30.3 15.3L36.7 11.6ZM19 31.9L12.7 35.6L12.7 25.4L19 21.8Z\"/><path class=\"b o\" d=\"M0 -22L42.3 2.4L24.7 -6.1L-17.6 -30.5Z\"/><path class=\"b r\" d=\"M42.3 2.4L7 22.8L24.7 -6.1Z\"/><path class=\"b l\" d=\"M-35.2 -1.6L7 22.8L24.7 -6.1L-17.6 -30.5Z\"/><path class=\"f\" d=\"M27.8 7.4L21.5 11.1L21.5 2.5L27.8 -1.1Z\"/><path class=\"b o\" d=\"M-5 -31.4L-0.1 -28.5L-5 -25.7L-9.9 -28.5Z\"/><path class=\"b l\" d=\"M-9.9 -20.4L-5 -17.5L-5 -25.7L-9.9 -28.5Z\"/><path class=\"b r\" d=\"M-0.1 -20.4L-5 -17.5L-5 -25.7L-0.1 -28.5Z\"/></svg>", "extension": "<svg class=\"iso\" viewBox=\"-72.1 -37 180 118\" aria-hidden=\"true\"><path class=\"g\" d=\"M2.6 -10.4L89.7 40L33.3 72.5L-53.8 22.2Z\"/><path class=\"b l\" d=\"M-32 18.5L6.4 40.7L6.4 20.7L-32 -1.5Z\"/><path class=\"b r\" d=\"M38.5 22.2L6.4 40.7L6.4 20.7L38.5 2.2Z\"/><path class=\"f\" d=\"M-28.5 15.2L-22.8 18.5L-22.8 9.2L-28.5 5.9ZM-15.7 27.9L-9.9 31.3L-9.9 16.6L-15.7 13.3ZM-2.9 30L2.9 33.3L2.9 24L-2.9 20.7Z\"/><path class=\"f\" d=\"M33.3 19.8L27.6 23.1L27.6 13.9L33.3 10.5ZM17.3 29L11.5 32.4L11.5 23.1L17.3 19.8Z\"/><path class=\"b o\" d=\"M0 -20L38.5 2.2L22.4 -5.6L-16 -27.8Z\"/><path class=\"b r\" d=\"M38.5 2.2L6.4 20.7L22.4 -5.6Z\"/><path class=\"b l\" d=\"M-32 -1.5L6.4 20.7L22.4 -5.6L-16 -27.8Z\"/><path class=\"f\" d=\"M25.3 6.7L19.5 10.1L19.5 2.3L25.3 -1Z\"/><path class=\"b o\" d=\"M-4.6 -28.5L-0.1 -25.9L-4.6 -23.3L-9 -25.9Z\"/><path class=\"b l\" d=\"M-9 -18.5L-4.6 -15.9L-4.6 -23.3L-9 -25.9Z\"/><path class=\"b r\" d=\"M-0.1 -18.5L-4.6 -15.9L-4.6 -23.3L-0.1 -25.9Z\"/><path class=\"n o\" d=\"M35.2 4.1L64.7 21.1L39.1 35.9L9.6 18.9Z\"/><path class=\"n l\" d=\"M9.6 38.9L39.1 55.9L39.1 35.9L9.6 18.9Z\"/><path class=\"n r\" d=\"M64.7 41.1L39.1 55.9L39.1 35.9L64.7 21.1Z\"/><path class=\"nf\" d=\"M13.1 36.1L20.8 40.5L20.8 30.2L13.1 25.7ZM27.9 44.6L35.6 49L35.6 38.7L27.9 34.2Z\"/><path class=\"nf\" d=\"M62.2 37.7L54.5 42.2L54.5 31.8L62.2 27.4ZM49.3 45.1L41.7 49.6L41.7 39.2L49.3 34.8Z\"/></svg>"};
 
   const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
-  const diagram = key => `<div class="potential-finder-diagram" aria-hidden="true"><svg viewBox="0 0 180 120"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${diagramBodies[key] || diagramBodies.unclear}</g></svg></div>`;
-  const situationDiagram = key => diagram(key === 'unclear' ? 'unclearChoice' : key === 'unclearPotential' ? 'unclearPotentialChoice' : key === 'sell' ? 'sellChoice' : key);
-  const selectedType = () => types.find(type => type[0] === state.type);
-  const selectedSituation = () => (situations[state.type] || []).find(item => item[0] === state.situation);
+  const diagram = key => `<div class="potential-finder-diagram" aria-hidden="true">${diagramBodies[key] || diagramBodies.unclear}</div>`;
+  const houseDiagram = (key, type) => diagram(type === 'efh' && key === 'attic' ? 'atticEfh' : key);
+  const situationDiagram = (key, type) => type === 'efh' && key === 'attic' ? diagram('atticEfh') : diagram(key === 'old' ? 'oldChoice' : key === 'unclear' ? 'unclearChoice' : key === 'unclearPotential' ? 'unclearPotentialChoice' : key === 'sell' ? 'sellChoice' : key);
 
-  function setProgress() {
-    resultBack.hidden = state.step === 1;
-    resultBack.textContent = state.step === 2 ? 'Vorheriger Schritt' : 'Zurück';
-    progress.setAttribute('aria-label', `Fortschritt: Schritt ${state.step} von 3`);
-    progress.querySelectorAll('[data-stage]').forEach(button => {
-      const stage = Number(button.dataset.stage);
-      button.classList.toggle('is-active', stage <= state.step);
-      button.disabled = (stage === 2 && !state.type) || (stage === 3 && !state.situation);
-      if (stage === state.step) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
-  }
-
-  function bindTouchStates() {
-    content.querySelectorAll('.potential-finder-option, .potential-finder-result').forEach(element => {
-      let releaseTimer;
-      const setGraphicActive = active => {
-        element.classList.toggle('is-hover-active', active);
-        element.querySelectorAll('.finder-potential').forEach(shape => {
-          shape.style.fill = active ? '' : '';
-          shape.style.strokeWidth = '';
-          shape.style.strokeDasharray = '';
-          shape.style.filter = '';
-        });
-        element.querySelectorAll('.finder-symbol').forEach(symbol => {
-          symbol.style.fontWeight = active ? '400' : '';
-          symbol.style.stroke = '';
-          symbol.style.strokeWidth = '';
-          symbol.style.paintOrder = '';
-        });
-      };
-      element.addEventListener('mouseenter', () => setGraphicActive(true));
-      element.addEventListener('mouseleave', () => setGraphicActive(false));
-      element.addEventListener('pointerdown', event => {
-        if (event.pointerType !== 'touch') return;
-        window.clearTimeout(releaseTimer);
-        element.classList.add('is-touch-active');
-        setGraphicActive(true);
-      }, { passive: true });
-      const release = event => {
-        if (event.pointerType !== 'touch') return;
-        releaseTimer = window.setTimeout(() => {
-          element.classList.remove('is-touch-active');
-          setGraphicActive(false);
-        }, 650);
-      };
-      element.addEventListener('pointerup', release, { passive: true });
-      element.addEventListener('pointercancel', release, { passive: true });
-    });
-  }
-
-  function goToStep(step) {
-    if (step < state.step) {
-      state.situation = null;
-      if (step === 1) state.type = null;
-    }
-    state.step = step;
-    render();
-  }
-
-  function goBack() {
-    goToStep(Math.max(1, state.step - 1));
-  }
-
-  function render() {
-    setProgress();
-    if (state.step === 1) {
-      content.innerHTML = `<div class="potential-finder-options potential-finder-types">${types.map(type => `<button type="button" class="potential-finder-option" data-finder-type="${type[0]}">${diagram(`${type[0]}Base`)}<strong>${escapeHtml(type[1])}</strong></button>`).join('')}</div>`;
-      content.querySelectorAll('[data-finder-type]').forEach(button => button.addEventListener('click', () => {
-        state.type = button.dataset.finderType;
-        state.situation = null;
-        state.step = 2;
-        render();
-      }));
-    } else if (state.step === 2) {
-      const options = situations[state.type];
-      content.innerHTML = `<div class="potential-finder-options potential-finder-situations">${options.map(item => `<button type="button" class="potential-finder-option" data-finder-situation="${item[0]}">${situationDiagram(item[0])}<strong>${escapeHtml(item[1])}</strong></button>`).join('')}</div>`;
-      content.querySelectorAll('[data-finder-situation]').forEach(button => button.addEventListener('click', () => {
-        state.situation = button.dataset.finderSituation;
-        state.step = 3;
-        render();
-      }));
-    } else {
-      const type = selectedType();
-      const situation = selectedSituation();
-      const results = ideas[state.situation] || ideas.unclear;
-      const inquiryText = `Anfrage über den Elbhaus-Potenzialfinder\nImmobilientyp: ${type[1]}\nAusgangssituation: ${situation[1]}\nMögliche Entwicklungsansätze: ${results.map(result => result[0]).join(', ')}`;
-      content.innerHTML = `<div class="potential-finder-final"><div class="potential-finder-final-results"><div class="potential-finder-results${results.length === 1 ? ' is-single' : ''}">${results.map(result => `<article class="potential-finder-result">${diagram(result[2])}<div><h3>${escapeHtml(result[0])}</h3><p>${escapeHtml(result[1])}</p></div></article>`).join('')}</div><p class="potential-finder-notice">Unverbindliche Orientierung – objektspezifische Prüfung erforderlich.</p></div><form class="potential-finder-form" aria-label="Kontaktanfrage zum ermittelten Entwicklungspotenzial"><div class="potential-finder-form-title">Objekt prüfen lassen</div><div class="form-field"><label for="finder-contact-name">Name <span aria-hidden="true">*</span></label><input id="finder-contact-name" name="name" autocomplete="name" maxlength="160" required></div><div class="form-field"><label for="finder-contact-phone">Telefon <span aria-hidden="true">*</span></label><input id="finder-contact-phone" name="telefon" type="tel" autocomplete="tel" maxlength="80" required pattern=".*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*" title="Bitte geben Sie Ihre Telefonnummer ein."></div><div class="form-field"><label for="finder-contact-address">Objektadresse <span aria-hidden="true">*</span></label><input id="finder-contact-address" name="objektadresse" autocomplete="street-address" placeholder="Straße, Hausnummer, Ort" maxlength="300" required></div><input type="hidden" name="nachricht" value="${escapeHtml(inquiryText)}"><label class="potential-finder-consent"><input name="datenschutz" type="checkbox" required><span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> zur Kenntnis genommen. *</span></label><button class="submit potential-finder-submit" type="submit">E-Mail vorbereiten</button><p class="potential-finder-form-note">* Pflichtfelder. Sie senden die Nachricht selbst in Ihrem E-Mail-Programm ab.</p><p class="form-status" role="status" aria-live="polite"></p></form></div>`;
-      const form = content.querySelector('.potential-finder-form');
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        if (!form.reportValidity()) return;
-        const status = form.querySelector('.form-status');
-        const data = new FormData(form);
-        window.elbhausMail(data, String(data.get('nachricht') || ''));
-        status.classList.remove('is-error');
-        status.classList.add('is-success');
-        status.innerHTML = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie an <a href="mailto:info@elbhaus-projekt.de">info@elbhaus-projekt.de</a>.';
+  // Potenzialfinder der Startseite
+  (function () {
+    const box = document.getElementById('pf2');
+    if (!box) return;
+    const area = box.querySelector('.pf2-inhalt'), stages = box.querySelectorAll('[data-pf2-stufe]');
+    const now = { step: 1, type: null, situation: null };
+    const option = (key, label, picture) => `<button type="button" class="pf2-option" data-key="${key}">${picture}<strong>${escapeHtml(label)}</strong></button>`;
+    const actions = next => `<div class="pf2-knoepfe"><button type="button" class="pf2-knopf" data-pf2-zurueck>Vorheriger Schritt</button>${next}</div>`;
+    const go = step => {
+      now.step = step;
+      if (step < 3) now.situation = null;
+      if (step < 2) now.type = null;
+      draw();
+    };
+    function draw(quiet) {
+      stages.forEach((stage, index) => {
+        const number = index + 1;
+        stage.classList.toggle('ist-voll', number <= now.step);
+        stage.disabled = number >= now.step;
+        if (number === now.step) stage.setAttribute('aria-current', 'step'); else stage.removeAttribute('aria-current');
       });
+      const type = types.find(item => item[0] === now.type);
+      const situation = type && situations[now.type].find(item => item[0] === now.situation);
+      const results = situation ? ideas[now.situation] || ideas.unclear : [];
+      if (now.step === 1) {
+        area.innerHTML = `<div class="pf2-auswahl">${types.map(item => option(item[0], item[1], diagram(item[0] + 'Base'))).join('')}</div>`;
+      } else if (now.step === 2) {
+        area.innerHTML = `<div class="pf2-auswahl">${situations[now.type].map(item => option(item[0], item[1], situationDiagram(item[0], now.type))).join('')}</div>${actions('')}`;
+      } else if (now.step === 3) {
+        area.innerHTML = `<div class="pf2-ergebnisse">${results.map(item => `<article>${houseDiagram(item[2], now.type)}<h3 class="pf2-titel">${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p></article>`).join('')}</div><p class="pf2-hinweis">Unverbindliche Orientierung. Was auf Ihrem Grundstück möglich ist, zeigt erst die Prüfung.</p>${actions('<button type="button" class="pf2-knopf pf2-weiter" data-pf2-weiter>Objekt prüfen lassen</button>')}`;
+      } else {
+        area.innerHTML = `<form class="pf2-formular"><label><input placeholder=" " name="name" autocomplete="name" required maxlength="160"><span>Name *</span></label><label><input placeholder=" " name="telefon" type="tel" autocomplete="tel" required maxlength="80" pattern=".*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*" title="Bitte geben Sie Ihre Telefonnummer ein."><span>Telefon *</span></label><label><input placeholder=" " name="strasse" required maxlength="200"><span>Straße und Hausnummer *</span></label><label><input placeholder=" " name="ort" required maxlength="120"><span>Postleitzahl und Ort *</span></label><label class="pf2-zustimmung"><input type="checkbox" required><span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> zur Kenntnis genommen. *</span></label>${actions('<button type="submit" class="pf2-knopf pf2-weiter">E-Mail vorbereiten</button>')}<p class="pf2-hinweis" role="status">* Pflichtfelder. Sie senden die Nachricht selbst in Ihrem E-Mail-Programm ab.</p></form>`;
+        const form = area.querySelector('form');
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          const data = new FormData(form);
+          data.set('objektadresse', data.get('strasse') + ', ' + data.get('ort'));
+          window.elbhausMail(data, `Anfrage über den Elbhaus-Potenzialfinder\nImmobilientyp: ${type[1]}\nAusgangssituation: ${situation[1]}\nMögliche Entwicklungsansätze: ${results.map(item => item[0]).join(', ')}`);
+          form.querySelector('[role=status]').innerHTML = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie an <a href="mailto:info@elbhaus-projekt.de">info@elbhaus-projekt.de</a>.';
+        });
+      }
+      area.querySelectorAll('.pf2-option').forEach(button => button.addEventListener('click', () => {
+        if (now.step === 1) now.type = button.dataset.key; else now.situation = button.dataset.key;
+        now.step += 1;
+        draw();
+      }));
+      const back = area.querySelector('[data-pf2-zurueck]'), next = area.querySelector('[data-pf2-weiter]');
+      if (back) back.addEventListener('click', () => go(now.step - 1));
+      if (next) next.addEventListener('click', () => go(4));
+      if (!quiet && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
     }
-    content.querySelectorAll('.potential-finder-option').forEach(button => {
-      const selected = state.step === 1 ? button.dataset.finderType === state.type : button.dataset.finderSituation === state.situation;
-      button.classList.toggle('is-selected', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    bindTouchStates();
-  }
-
-  resultBack.addEventListener('click', goBack);
-  resultBack.addEventListener('click', () => resultBack.classList.add('ruhig'));
-  ['pointerenter', 'pointerdown', 'pointerleave'].forEach(name => resultBack.addEventListener(name, () => resultBack.classList.remove('ruhig')));
-  progress.querySelectorAll('[data-stage]').forEach(button => {
-    button.addEventListener('click', () => {
-      if (button.disabled || Number(button.dataset.stage) === state.step) return;
-      goToStep(Number(button.dataset.stage));
-    });
-  });
-  render();
+    stages.forEach(stage => stage.addEventListener('click', () => go(Number(stage.dataset.pf2Stufe))));
+    draw(true);
+  })();
 })();
+
+// Schritte und Schwerpunkte kombiniert: der aktive Schritt bestimmt das große Bild
+document.querySelectorAll('.kombi-liste, .sp-liste').forEach(list => {
+  const steps = Array.from(list.children);
+  const show = step => steps.forEach(item => item.classList.toggle('aktiv', item === step));
+  steps.forEach(step => {
+    const text = step.querySelector('.kombi-text') || step;
+    text.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') show(step); });
+    text.addEventListener('click', () => { list.classList.add('bedient'); show(step); });
+    text.addEventListener('focusin', () => show(step));
+  });
+});
+
 // Kopfzeile wird beim Scrollen etwas schmaler
 (function () {
   const header = document.querySelector('header');
@@ -424,19 +340,29 @@ document.querySelectorAll('.value-case').forEach(card => {
   const section = document.querySelector('.project-process-timeline');
   if (!section) return;
   const steps = Array.from(section.querySelectorAll('.home-process-step')), scenes = Array.from(section.querySelectorAll('.ablauf-buehne .szene'));
-  let active = 0, waiting = false;
+  let derived = 0, waiting = false;
+  const show = active => {
+    steps.forEach((step, index) => step.classList.toggle('aktiv', index === active));
+    scenes.forEach((scene, index) => scene.classList.toggle('aktiv', index === active));
+  };
   const update = () => {
     waiting = false;
     let next = 0;
-    steps.forEach((step, index) => { if (step.getBoundingClientRect().top < window.innerHeight * .5) next = index; });
-    if (next === active) return;
-    active = next;
-    steps.forEach((step, index) => step.classList.toggle('aktiv', index === active));
-    scenes.forEach((scene, index) => scene.classList.toggle('aktiv', index === active));
+    steps.forEach((step, index) => { if (step.getBoundingClientRect().top < window.innerHeight * .38) next = index; });
+    if (next === derived) return;
+    derived = next;
+    show(next);
   };
   const request = () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', request);
+  // Klapptext und Zeichnung gehören zusammen: auch beim Darübergehen und Aufklappen
+  steps.forEach((step, index) => {
+    const summary = step.querySelector('summary');
+    if (!summary) return;
+    summary.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') show(index); });
+    summary.addEventListener('click', () => show(index));
+  });
   update();
 })();
 // Umrandung nur zeigen, wenn mit der Tastatur navigiert wird
@@ -486,19 +412,41 @@ document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
 // Referenzen: Titelblatt groß anzeigen
 (function () {
   const sheets = document.querySelectorAll('.referenz-blatt');
-  if (!sheets.length || !window.HTMLDialogElement) return;
-  const dialog = document.createElement('dialog');
-  dialog.className = 'referenz-gross';
-  dialog.setAttribute('aria-label', 'Titelblatt');
-  dialog.innerHTML = '<button type="button" aria-label="Schließen">×</button><img alt="">';
-  document.body.append(dialog);
-  const image = dialog.querySelector('img');
+  if (!sheets.length) return;
+  // Eigenes Fenster statt <dialog>: läuft auch in älterem Safari, das Kreuz steht immer oben rechts
+  const view = document.createElement('div');
+  view.className = 'blatt-gross';
+  view.setAttribute('role', 'dialog'); view.setAttribute('aria-modal', 'true'); view.setAttribute('aria-label', 'Titelblatt');
+  view.innerHTML = '<button type="button" aria-label="Schließen und zurück"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4L20 20M20 4L4 20"></path></svg></button><img alt="">';
+  document.body.appendChild(view);
+  const image = view.querySelector('img'), cross = view.querySelector('button');
+  let opener = null;
+  const hide = () => {
+    if (!opener) return;
+    view.classList.remove('offen');
+    document.body.style.overflow = '';
+    opener.focus({ preventScroll: true });
+    opener = null;
+  };
+  // Auch die Zurück-Taste des Browsers führt zurück zu den Referenzen
+  const leave = () => { if (window.history.state && window.history.state.blatt) window.history.back(); else hide(); };
   sheets.forEach(sheet => sheet.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
+    opener = sheet;
     image.src = sheet.href; image.alt = sheet.querySelector('img').alt;
-    dialog.showModal();
+    view.classList.add('offen');
+    document.body.style.overflow = 'hidden';
+    cross.focus({ preventScroll: true });
+    try { window.history.pushState({ blatt: true }, ''); } catch (error) { /* ohne Verlauf schließt das Kreuz direkt */ }
   }));
-  dialog.addEventListener('click', event => { if (event.target !== image) dialog.close(); });
+  view.addEventListener('click', event => { if (event.target !== image) leave(); });
+  window.addEventListener('popstate', hide);
+  document.addEventListener('keydown', event => {
+    if (!opener) return;
+    if (event.key === 'Escape') leave();
+    if (event.key === 'Tab') { event.preventDefault(); cross.focus(); }
+  });
 })();
 // Wissen filtern
 (function () {
