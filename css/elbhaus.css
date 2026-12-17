@@ -1511,4 +1511,10 @@ main > .project-rents,main > .project-rents + .project-sale-preparation{padding-
 @media(min-width:761px) and (max-width:900px){:root:root:root:root:root:root:root:root:root:root:root:root:root main .project-process-timeline .schritt-bild{width:400px;max-width:100%}:root:root:root:root:root:root:root:root:root:root:root:root:root main .project-process-timeline .home-process-step .home-process-number{color:var(--blau)!important}}
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root main > #schwerpunkte{padding-top:var(--s)!important}
+/* Werte heben am Handy: beide Links untereinander, Pfeile rechts auf gleicher Höhe */
+@media(max-width:820px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .scenario-gallery .scenario-feature-aside{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:12px;width:100%}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .scenario-gallery .scenario-feature-selection{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .scenario-gallery .scenario-slider-controls{flex:none;margin:0 0 0 auto}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
