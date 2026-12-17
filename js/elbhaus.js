@@ -460,3 +460,17 @@ document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
     document.querySelector('[data-knowledge-filter-status]').textContent = topic ? (count === 1 ? '1 Artikel' : count + ' Artikel') + ' zu ' + topic : '';
   });
 })();
+
+(function () {
+  const form = document.querySelector('[data-anfrage]');
+  if (!form) return;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form), get = key => String(data.get(key) || '').trim();
+    const lines = ['Objektart: ' + (data.getAll('objektart').join(', ') || 'nicht angegeben'), 'E-Mail: ' + get('email')];
+    if (get('anschrift')) lines.push('Anschrift: ' + get('anschrift'));
+    if (get('sonstiges')) lines.push('Sonstige Angaben: ' + get('sonstiges'));
+    window.elbhausMail(data, lines.join('\r\n'));
+    form.querySelector('.anfrage-status').textContent = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie direkt an info@elbhaus-projekt.de.';
+  });
+})();
