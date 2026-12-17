@@ -776,4 +776,37 @@ main .potential-finder-result-back.ruhig.ruhig{background:#fff;color:var(--ink);
  .footer-service-menu-link:first-child{grid-column:auto}
  .footer-service-menu-link[href="/machbarkeitsstudie/"] img{object-position:50% 38%}
 }
+/* Referenzen: Titelblätter */
+.referenz-auswahl{background:#fff;padding-block:0 clamp(52px,6vw,88px)!important}
+.referenz-auswahl h2{font-size:clamp(28px,3.3vw,44px)}
+.referenz-einleitung{max-width:700px;margin:14px 0 32px}
+.referenz-reihe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px clamp(16px,2vw,28px)}
+.referenz-blatt{display:block;border:1px solid #c9c9c6;background:#fff;overflow:hidden;cursor:zoom-in;transition:border-color .2s}
+.referenz-blatt img{display:block;width:100%;height:auto;transition:transform .5s}
+.referenz-blatt:hover{border-color:var(--blau)}.referenz-blatt:hover img{transform:scale(1.04)}
+.referenz-reihe p{font-size:15px;line-height:1.45}.referenz-reihe h3{font-size:19px;line-height:1.25;margin:2px 0 6px}
+.referenz-reihe .referenz-art{margin-top:14px;color:var(--blau);font-weight:600}.referenz-lage{color:var(--grau);margin-top:2px}
+@media(max-width:900px){
+ .referenz-reihe{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-inline:calc(-1*var(--g));padding:0 var(--g) 10px;scroll-padding-left:var(--g);scrollbar-width:none}
+ .referenz-reihe::-webkit-scrollbar{display:none}
+ .referenz-reihe li{flex:0 0 min(72%,290px);scroll-snap-align:start}
+}
+.referenz-gross{margin:auto;padding:0;border:0;background:none;max-width:94vw;max-height:94vh;overflow:visible}
+.referenz-gross::backdrop{background:rgba(23,45,107,.82)}
+.referenz-gross img{display:block;max-width:92vw;max-height:82vh;width:auto;height:auto;background:#fff}
+.referenz-gross button{position:absolute;right:0;top:-46px;width:46px;height:46px;border:0;background:var(--blau);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+/* Einstieg mit Frage */
+.home-split-frage{position:absolute;left:clamp(28px,5vw,72px);right:clamp(28px,4vw,64px);top:60%}
+.home-split-frage h1{font-size:clamp(30px,3.25vw,56px);font-weight:600;line-height:1.12;letter-spacing:-.03em}
+.home-split-description p{font-size:clamp(18px,1.4vw,21px);line-height:1.5}
+.eb-hero-aktionen{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:26px}
+main .home-split-hero .eb-button{box-shadow:none}
+@media(max-width:760px){
+ .home-split-frage{left:20px;right:20px;top:auto;bottom:64px;text-align:center}
+ .home-split-frage h1{font-size:clamp(29px,8.6vw,40px);margin-inline:auto}
+ .home-split-left .home-split-photo::after{background:linear-gradient(180deg,rgba(10,21,56,.2),rgba(10,21,56,.66))}
+ .home-split-description{top:52%}.home-split-description p{font-size:17px}
+ .eb-hero-aktionen{flex-direction:column;gap:18px}
+}
+@media(max-width:760px){.nur-breit{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

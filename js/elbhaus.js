@@ -483,6 +483,23 @@ document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
     requestAnimationFrame(tick);
   }, { threshold: .3 }).observe(chart);
 });
+// Referenzen: Titelblatt groß anzeigen
+(function () {
+  const sheets = document.querySelectorAll('.referenz-blatt');
+  if (!sheets.length || !window.HTMLDialogElement) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'referenz-gross';
+  dialog.setAttribute('aria-label', 'Titelblatt');
+  dialog.innerHTML = '<button type="button" aria-label="Schließen">×</button><img alt="">';
+  document.body.append(dialog);
+  const image = dialog.querySelector('img');
+  sheets.forEach(sheet => sheet.addEventListener('click', event => {
+    event.preventDefault();
+    image.src = sheet.href; image.alt = sheet.querySelector('img').alt;
+    dialog.showModal();
+  }));
+  dialog.addEventListener('click', event => { if (event.target !== image) dialog.close(); });
+})();
 // Wissen filtern
 (function () {
   const form = document.querySelector('[data-knowledge-filter]');
