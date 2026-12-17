@@ -409,6 +409,45 @@ document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
     requestAnimationFrame(tick);
   }, { threshold: .3 }).observe(chart);
 });
+// Referenzen am Handy: endlos wischen. Die Titelblätter liegen dreimal hintereinander,
+// sobald das Wischen ausläuft, springt die Ansicht unsichtbar in den mittleren Satz zurück
+(function () {
+  const track = document.querySelector('.referenz-reihe');
+  if (!track) return;
+  const cards = Array.from(track.children), count = cards.length, small = window.matchMedia('(max-width:900px)');
+  const copy = card => {
+    const clone = card.cloneNode(true);
+    clone.className = 'kopie'; clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('a').forEach(link => link.setAttribute('tabindex', '-1'));
+    return clone;
+  };
+  track.prepend(...cards.map(copy)); track.append(...cards.map(copy));
+  const step = () => cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+  const jump = left => { track.style.scrollSnapType = 'none'; track.scrollLeft = left; track.style.scrollSnapType = ''; };
+  let timer = 0, touching = false, index = count;
+  const recentre = () => {
+    if (!small.matches || touching) return;
+    const set = step() * count;
+    if (!set) return;
+    if (track.scrollLeft < set - 2) jump(track.scrollLeft + set);
+    else if (track.scrollLeft >= 2 * set - 2) jump(track.scrollLeft - set);
+    index = Math.round(track.scrollLeft / step());
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(recentre, 120); };
+  track.addEventListener('scroll', later, { passive: true });
+  track.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(name => track.addEventListener(name, () => { touching = false; later(); }, { passive: true }));
+  const place = () => { if (small.matches) jump(index * step()); };
+  let width = 0;
+  const resized = () => { if (track.clientWidth !== width) { width = track.clientWidth; place(); } };
+  resized(); window.addEventListener('resize', resized);
+  // Alle Titelblätter laden, bevor man dort ist: dann blitzt beim Durchwischen nichts auf
+  const load = () => { if (small.matches) track.querySelectorAll('img').forEach(image => { image.decoding = 'sync'; image.loading = 'eager'; }); };
+  if ('IntersectionObserver' in window) {
+    const watch = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { watch.disconnect(); load(); } }, { rootMargin: '900px 0px' });
+    watch.observe(track);
+  } else load();
+})();
 // Referenzen: Titelblatt groß anzeigen
 (function () {
   const sheets = document.querySelectorAll('.referenz-blatt');
