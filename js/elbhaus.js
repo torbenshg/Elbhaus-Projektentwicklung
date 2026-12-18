@@ -111,7 +111,24 @@ window.elbhausMail = function (data, message, topic) {
       if (step < 2) now.type = null;
       draw();
     };
+    // Schrittwechsel: alter Inhalt blendet kurz aus, der neue gleitet herein.
+    // Vorwärts von rechts, zurück von links.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let last = now.step, turn = 0;
     function draw(quiet) {
+      const dir = Math.sign(now.step - last);
+      last = now.step;
+      if (quiet || !dir || calm.matches || !area.animate) { render(quiet); return; }
+      const mine = ++turn;
+      const out = area.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 24) + 'px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+      out.onfinish = () => {
+        if (mine !== turn) return;
+        render(quiet);
+        out.cancel();
+        area.animate([{ opacity: 0, transform: 'translateX(' + (dir * 55) + '%)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,.84,.24,1)' });
+      };
+    }
+    function render(quiet) {
       stages.forEach((stage, index) => {
         const number = index + 1;
         stage.classList.toggle('ist-voll', number <= now.step);
@@ -512,4 +529,37 @@ document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
     window.elbhausMail(data, lines.join('\r\n'));
     form.querySelector('.anfrage-status').textContent = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie direkt an info@elbhaus-projekt.de.';
   });
+})();
+
+// Navigation mit aufklappenden Bereichen (Computer: Hover oder Klick, Handy: Pfeil)
+(function () {
+  const nav = document.getElementById('primary-nav');
+  if (!nav) return;
+  const groups = Array.from(nav.querySelectorAll('.nav-gruppe'));
+  const wide = window.matchMedia('(min-width:1101px)');
+  const set = (group, open) => {
+    group.classList.toggle('offen', open);
+    group.querySelector('.nav-knopf').setAttribute('aria-expanded', String(open));
+  };
+  const only = group => {
+    groups.forEach(other => set(other, other === group));
+    nav.classList.toggle('hat-offen', Boolean(group));
+  };
+  groups.forEach(group => {
+    const button = group.querySelector('.nav-knopf');
+    button.addEventListener('click', () => only(group.classList.contains('offen') ? null : group));
+    group.addEventListener('mouseenter', () => { if (wide.matches && !group.classList.contains('offen')) only(null); });
+  });
+  document.addEventListener('click', event => { if (wide.matches && !nav.contains(event.target)) only(null); });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = groups.find(group => group.classList.contains('offen'));
+    if (open) { only(null); open.querySelector('.nav-knopf').focus(); }
+  });
+  // Beim Öffnen des Handy-Menüs ist der Bereich der aktuellen Seite schon aufgeklappt
+  const menu = document.querySelector('header .menu');
+  if (menu) menu.addEventListener('click', () => {
+    if (menu.getAttribute('aria-expanded') === 'true') only(groups.find(group => group.classList.contains('ist-aktiv')) || null);
+  });
+  wide.addEventListener('change', () => only(null));
 })();

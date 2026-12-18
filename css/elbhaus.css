@@ -1517,4 +1517,89 @@ main > .project-rents,main > .project-rents + .project-sale-preparation{padding-
  :root:root:root:root:root:root:root:root:root:root:root:root:root main .scenario-gallery .scenario-feature-selection{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0}
  :root:root:root:root:root:root:root:root:root:root:root:root:root main .scenario-gallery .scenario-slider-controls{flex:none;margin:0 0 0 auto}
 }
+/* Überschriften am Handy: 28px wie bei Weiss Immobilien */
+@media(max-width:760px){:root{--fs-h:28px}:root:root:root:root:root:root:root:root:root:root:root:root:root main #netzwerk-heading{font-size:28px!important}}
+/* Potenzialfinder: Schrittwechsel gleitet innerhalb des Kastens */:root:root:root:root:root #pf2{overflow-x:clip}
+@supports not (overflow:clip){:root:root:root:root:root #pf2{overflow:hidden}}
+/* Potenzialfinder am Handy: Optionen untereinander wie bei Weiss, Häuser in bisheriger Größe, Rahmen 10px vom Rand */
+@media(max-width:760px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2-auswahl{grid-template-columns:minmax(0,1fr);row-gap:30px;column-gap:0;justify-items:center}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2-option{width:min(100%,260px);gap:10px;font-size:16px;padding-inline:0}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2-auswahl .potential-finder-diagram svg{width:min(169px,calc((100vw - 79px)/2))!important;height:auto!important}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2:not(.eb-kontakt) .pf2-rahmen{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
+}
+/* ===== Version 183: Navigation mit aufklappenden Bereichen ===== */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-knopf{appearance:none;background:none;border:0;margin:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;text-align:left;font:500 16px/1.4 "Elbhaus Jost",sans-serif;font-feature-settings:"ss01" 1;padding:7px 9px;white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-pfeil{display:inline-block;width:7px;height:7px;margin:0 0 4px 9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-3px) rotate(45deg);transition:transform .25s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe.offen .nav-pfeil{transform:translateY(1px) rotate(-135deg)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-knopf:is(:hover,:focus-visible) .primary-nav-label::after,:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe.ist-aktiv>.nav-knopf .primary-nav-label::after,:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe.offen>.nav-knopf .primary-nav-label::after{transform:scaleX(1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter{display:none}
+@media(min-width:1101px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe{position:relative;display:flex}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter{position:absolute;left:-25px;top:calc(100% + 7px);z-index:5;min-width:max-content;padding:6px 24px 5px 25px;background:var(--blau);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root header.is-scrolled #primary-nav .nav-unter{top:calc(100% + 4px)}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe.offen .nav-unter{display:block}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter a{display:block;padding:7.5px 0!important;margin:0;font:500 16px/22px "Elbhaus Jost",sans-serif;color:#fff}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter .primary-nav-label{padding-bottom:2px;font-size:16px}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter a[aria-current] .primary-nav-label::after{transform:scaleX(1)}
+}
+@media(min-width:1101px) and (hover:hover){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe:hover .nav-unter{display:block}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe:hover .nav-pfeil{transform:translateY(1px) rotate(-135deg)}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe:hover>.nav-knopf .primary-nav-label::after{transform:scaleX(1)}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}
+}
+@media(min-width:1200px){:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-knopf{padding-inline:0}:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter{left:-25px}}
+@media(min-width:1101px) and (max-width:1239px){:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav .nav-knopf,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav .nav-knopf *{font-size:15px!important}}
+/* Handy: bisheriges Grundlayout, Bereiche klappen mit Pfeil auf, Unterpunkte gleich groß */
+@media(max-width:1100px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe{grid-column:1/-1;width:100%}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-knopf{padding:0;font:400 24px/1.4 Montserrat,Arial,sans-serif;letter-spacing:-.025em;color:#fff}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-pfeil{width:9px;height:9px;margin:0 0 4px 14px;border-width:1.7px}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-gruppe.offen .nav-unter{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding:22px 0 2px 22px}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter a{font-size:24px;line-height:1.4}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav.hat-offen>a[data-nav-home],:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav.hat-offen .nav-gruppe:not(.offen)>.nav-knopf{opacity:.72}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav.nav-neu a[href="/wissen/"]{grid-row:6}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav.nav-neu a[href="/kontakt/"]{grid-row:7}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav.nav-neu :is(.menu-instagram,.menu-direkt){grid-row:7}
+}
+@media(min-width:1101px) and (max-width:1199px){:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav .nav-unter{left:-16px}}
+@media(max-width:1100px){:root:root:root:root:root:root:root:root:root:root:root:root:root #primary-nav.nav-neu{overflow-y:auto;overscroll-behavior:contain}}
+/* Version 184: Navigation auf dem Computer weiter rechts, schmalere Abstände */
+@media(min-width:1101px){:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu{justify-content:flex-end!important;margin-left:auto!important;flex:0 1 auto!important;gap:0 26px!important}}
+@media(min-width:1200px){:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu{gap:0 40px!important}}
+/* Version 185: Überschriften am Computer in feiner Strichstärke (Montserrat Light) */
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-300.woff) format("woff");font-weight:300;font-display:swap}
+@media(min-width:761px){:root:root:root:root:root:root:root:root:root:root:root:root:root main :is(h1,h2):not(#_a):not(#_b):not(#_c),:root:root:root:root:root:root:root:root:root:root:root:root:root main :is(h1,h2):not(#_a):not(#_b):not(#_c) *{font-weight:300!important}}
+/* Version 186: Block Prüfung und Unterlagen unter dem Potenzialfinder (Stil wie Weiss) */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2#potenzialfinder:has(+ .eb-pruefung){margin-bottom:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung{background:#fff;padding:clamp(64px,8vw,120px) 0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-raster{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block h2{margin:0 0 32px;max-width:14em}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block p{margin:0 0 18px;max-width:34em}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block ul{list-style:disc;margin:0 0 18px;padding:0 0 0 1.6em;max-width:34em}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block li{padding:0 0 0 .3em;margin:0 0 4px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block li::marker{color:currentColor}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block p:last-child{margin:0}
+@media(max-width:760px){:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-raster{grid-template-columns:1fr;gap:56px}:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block h2{margin-bottom:22px}}
+/* Version 188: Baurecht vor dem Verkauf – Grafiken rechts, aufklappbare Punkte links unter dem Text */
+@media(min-width:821px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main > .project-sale-editorial.vor-finder{padding-bottom:135.36px}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder + .pf2{padding-top:135.36px}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder + .pf2 > .wrap::before{display:none}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .project-sale-editorial.vor-finder .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .project-sale-intro{grid-column:1!important;grid-row:2!important}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .project-sale-accordions{grid-column:1!important;grid-row:3!important;margin-top:36px}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .verkauf-folge.verkauf-folge{grid-column:2!important;grid-row:2/5!important;grid-template-columns:minmax(0,1fr);gap:30px;margin:0;padding:clamp(28px,3vw,44px) clamp(24px,3vw,44px)}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .verkauf-folge .verkauf-schritt{display:grid;grid-template-columns:minmax(0,52%) minmax(0,1fr);column-gap:clamp(18px,2.4vw,36px);align-items:center}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .verkauf-folge .verkauf-schritt > p{margin:0}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .verkauf-folge .verkauf-schritt .iso{max-width:none;width:100%}
+}
+@media(min-width:901px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .project-sale-editorial.vor-finder .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .project-sale-intro,:root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .project-sale-accordions{grid-column:1/3!important}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .vor-finder .verkauf-folge.verkauf-folge{grid-column:3/5!important}
+}
+/* Version 189: Überschriften auch auf dem Handy in feiner Strichstärke */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main :is(h1,h2):not(#_a):not(#_b):not(#_c),:root:root:root:root:root:root:root:root:root:root:root:root:root main :is(h1,h2):not(#_a):not(#_b):not(#_c) *{font-weight:300!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
