@@ -1602,4 +1602,61 @@ main > .project-rents,main > .project-rents + .project-sale-preparation{padding-
 }
 /* Version 189: Überschriften auch auf dem Handy in feiner Strichstärke */
 :root:root:root:root:root:root:root:root:root:root:root:root:root main :is(h1,h2):not(#_a):not(#_b):not(#_c),:root:root:root:root:root:root:root:root:root:root:root:root:root main :is(h1,h2):not(#_a):not(#_b):not(#_c) *{font-weight:300!important}
+/* Version 190: Handy-Menü ohne Unterstreichungen */
+@media(max-width:1100px){:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav .primary-nav-label::after,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav a .primary-nav-label::after,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav .nav-knopf .primary-nav-label::after{display:none!important}:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav a,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav .primary-nav-label{text-decoration:none!important;border-bottom:0!important;box-shadow:none!important}}
+/* Version 191: Handy-Menü – Gewähltes weiß, Übriges deutlich zurückgenommen */
+@media(max-width:1100px){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu :is(a,.nav-knopf){transition:opacity .18s ease}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu.hat-offen>a,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu.hat-offen .nav-gruppe:not(.offen)>.nav-knopf,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu.hat-offen>a.menu-direkt,:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu.hat-offen>a.menu-instagram{opacity:.5}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu.hat-gewaehlt :is(a,.nav-knopf):not(.gewaehlt){opacity:.4!important}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav.nav-neu.hat-gewaehlt a.gewaehlt{opacity:1!important}
+}
+/* Version 192: Referenzen – Einleitung direkt unter der Überschrift wie bei Leistungen und Preise */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #referenzen .kopf{display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #referenzen .kopf .referenz-einleitung{margin:14px 0 0!important;color:#555!important;max-width:none!important;grid-column:auto!important}
+/* Version 192: Fließtext bei Baurecht vor dem Verkauf */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .project-sale-intro p + p{margin-top:1em}
+/* Version 194: Seitenüberschriften in der Schrift des Elbhaus-Logos (Jost Medium mit den Logo-Buchstaben) */
+@font-face{font-family:"Elbhaus Logo";src:url(../fonts/elbhaus-logo-schrift.woff?v=205) format("woff");font-weight:400 700;font-display:swap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .editorial-hero h1:not(#_a):not(#_b):not(#_c):not(#_d){font-family:"Elbhaus Logo","Elbhaus Jost",sans-serif!important;font-weight:500!important;letter-spacing:0!important;font-feature-settings:normal!important}
+/* Version 196: Baurecht vor dem Verkauf – Farben umgekehrt: weißer Grund, Skizzen in Blau, Titel normal und schwarz */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge.verkauf-folge{background:transparent!important;color:#000!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge .iso{--iz:#1b44db;--bo:#fff;--bl:#fff;--br:#e6ebfb;--gr:#f3f5fd;--nz:#1b44db;--nt:#fff;--no:#3d60e0;--nl:#5b79e5;--nr:#8097eb;--vo:#1b44db;--vl:#1b44db;--vr:#3a5ee0;--vf:#fff}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge .verkauf-schritt,:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge .verkauf-schritt:hover{background:transparent!important;color:#000!important;--neu:#1b44db;--fenster:#fff}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge .verkauf-schritt > p:not(#_a){color:#000!important;font-weight:400!important;letter-spacing:0!important}
+@media(min-width:821px){:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge.verkauf-folge{padding:0!important}}
+@media(max-width:820px){:root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge.verkauf-folge{padding:0!important;margin-top:36px!important}}
+/* Version 196: Journal-Filter – Auswahlfeld und Button exakt gleich hoch und bündig (auch in Safari) */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-filter{align-items:flex-end}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-field select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:52px;min-height:52px;margin:0;padding:0 44px 0 16px;line-height:50px;font:inherit;font-size:16px;color:var(--ink);background:var(--nebel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-filter button{box-sizing:border-box;height:52px;min-height:52px;margin:0;align-self:flex-end}
+@media(max-width:620px){:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-filter{flex-wrap:nowrap}:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-field{flex:1 1 auto;min-width:0}:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-field select{min-width:0;width:100%}:root:root:root:root:root:root:root:root:root:root:root:root:root main .knowledge-topic-filter button{flex:0 0 auto;padding-inline:20px}}
+/* Version 198: nummerierter Ablauf im Block */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block ol{list-style:decimal;margin:0 0 18px;padding:0 0 0 1.6em;max-width:34em}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block ol li{padding:0 0 0 .3em;margin:0 0 10px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-pruefung-block ol li strong{font-weight:600}
+/* Version 198: Potenzialfinder – nicht berührte Optionen treten zurück (nur die Zeichnung, Schrift bleibt) */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-option .potential-finder-diagram{transition:opacity .2s ease}
+/* Version 199: Kontakt-Überschrift in der Logo-Schrift, zweizeilig, mehr Abstand darunter */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-kontakt h1#contact-form-heading:not(#_a):not(#_b):not(#_c):not(#_d){font-family:"Elbhaus Logo","Elbhaus Jost",sans-serif!important;font-weight:500!important;letter-spacing:0!important;font-feature-settings:normal!important;margin-bottom:clamp(28px,3.4vw,48px)!important}
+/* Version 201: Kontakt – Telefon/E-Mail kleiner und normal, Formularschrift kleiner */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-kontakt .eb-kontakt-direkt a{font-size:16px!important;font-weight:400!important}
+@media(max-width:760px){:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-kontakt .eb-kontakt-direkt a{font-size:15px!important}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-kontakt .pf2-formular :is(input:not([type=checkbox]),textarea){font-size:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-kontakt .pf2-formular label:not(.pf2-zustimmung) input:placeholder-shown:not(:focus)+span,:root:root:root:root:root:root:root:root:root:root:root:root:root main .eb-kontakt .pf2-formular .eb-nachricht textarea:placeholder-shown:not(:focus)+span{font-size:15px!important}
+/* Version 202: Navigation in der Logo-Schrift */
+:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav :is(a,.nav-knopf,.primary-nav-label):not(#_a):not(#_b){font-family:"Elbhaus Logo","Elbhaus Jost",sans-serif!important;font-feature-settings:normal!important;letter-spacing:0!important}
+/* Version 202: Navigation in der Logo-Schrift, aber nicht fett (leichtere Variante) */
+@font-face{font-family:"Elbhaus Logo Leicht";src:url(../fonts/elbhaus-logo-leicht.woff?v=205) format("woff");font-weight:300 700;font-display:swap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav :is(a,.nav-knopf,.primary-nav-label):not(#_a):not(#_b):not(#_c){font-family:"Elbhaus Logo Leicht","Elbhaus Logo","Elbhaus Jost",sans-serif!important}
+/* Potenzialfinder: nicht berührte Zeichnungen noch blasser */
+/* Version 203: Potenzialfinder – nicht berührte Zeichnungen treten zurück (Klasse per Skript) */
+/* Version 204: Potenzialfinder – alle Zeichnungen blass, die unter der Maus kräftig */
+@media(hover:hover) and (pointer:fine){
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-option .potential-finder-diagram:not(#_a){opacity:.45}
+ :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-option:is(:hover,:focus-visible,.pf2-zeiger) .potential-finder-diagram:not(#_a){opacity:1}
+}
+/* Version 205: Textfelder im Potenzialfinder so groß wie im Kontaktformular */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-formular :is(input:not([type=checkbox]),textarea,select){font-size:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-formular label:not(.pf2-zustimmung) input:placeholder-shown:not(:focus)+span,:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-formular label:not(.pf2-zustimmung) textarea:placeholder-shown:not(:focus)+span{font-size:15px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

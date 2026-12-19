@@ -1,20 +1,21 @@
 // Anfragen werden als fertige E-Mail geöffnet: GitHub Pages kann keine Formulare verarbeiten.
 window.elbhausMail = function (data, message, topic) {
   const address = String(data.get('objektadresse') || '').replace(/[\r\n]+/g, ' ');
-  const body = [topic ? 'Anliegen: ' + topic : '', 'Objektadresse: ' + address, 'Name: ' + (data.get('name') || ''), 'Telefon: ' + (data.get('telefon') || 'nicht angegeben'), '', message].filter((line, i) => i || line).join('\r\n');
+  const body = [topic ? 'Anliegen: ' + topic : '', 'Objektadresse: ' + address, 'Name: ' + (data.get('name') || ''), 'Telefon: ' + (data.get('telefon') || 'nicht angegeben'), data.get('email') ? 'E-Mail: ' + data.get('email') : '', '', message].filter((line, i, all) => line || !(i && all[i - 1] === '' ) ).filter((line, i) => i || line).join('\r\n');
   window.location.href = 'mailto:info@elbhaus-projekt.de?subject=' + encodeURIComponent('Anfrage: ' + address) + '&body=' + encodeURIComponent(body);
 };
 (function () {
   const form = document.querySelector('[data-mail-form]');
   if (!form) return;
-  const select = form.elements.anliegen;
-  const wanted = new URLSearchParams(location.search).get('anliegen');
-  if (Array.from(select.options).some(option => option.value === wanted)) select.value = wanted;
+  // Anliegen kommt nur noch über den Link, zum Beispiel ?anliegen=schnellcheck
+  const topics = { erstgespraech: 'Erstgespräch', schnellcheck: 'Schnellcheck', machbarkeitsstudie: 'Machbarkeitsstudie', begleitung: 'Individuelle Begleitung' };
+  const topic = topics[new URLSearchParams(location.search).get('anliegen')] || '';
   form.addEventListener('submit', event => {
     event.preventDefault();
     const data = new FormData(form);
     data.set('objektadresse', data.get('strasse') + ', ' + data.get('plz') + ' ' + data.get('ort'));
-    window.elbhausMail(data, String(data.get('nachricht') || ''), select.options[select.selectedIndex].text);
+    if (data.has('vorname')) data.set('name', (String(data.get('vorname')).trim() + ' ' + String(data.get('nachname')).trim()).trim());
+    window.elbhausMail(data, String(data.get('nachricht') || ''), topic);
     form.querySelector('.eb-status').textContent = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie direkt an info@elbhaus-projekt.de.';
   });
 })();
@@ -556,10 +557,54 @@ document.querySelectorAll('.rent-chart-horizontal').forEach(chart => {
     const open = groups.find(group => group.classList.contains('offen'));
     if (open) { only(null); open.querySelector('.nav-knopf').focus(); }
   });
-  // Beim Öffnen des Handy-Menüs ist der Bereich der aktuellen Seite schon aufgeklappt
+  // Beim Öffnen und Schließen des Handy-Menüs sind alle Bereiche zugeklappt
   const menu = document.querySelector('header .menu');
   if (menu) menu.addEventListener('click', () => {
-    if (menu.getAttribute('aria-expanded') === 'true') only(groups.find(group => group.classList.contains('ist-aktiv')) || null);
+    only(null);
   });
   wide.addEventListener('change', () => only(null));
+})();
+
+// Handy-Menü: angetippter Punkt bleibt kurz hell, der Rest tritt zurück, dann öffnet die Seite
+(function () {
+  const nav = document.getElementById('primary-nav'), button = document.querySelector('header .menu');
+  if (!nav || !button) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('click', event => {
+    const link = event.target.closest('#primary-nav a');
+    if (!link || !nav.classList.contains('is-open')) return;
+    if (link.matches('.menu-direkt, .menu-instagram') || link.target === '_blank') return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); event.stopPropagation();
+    nav.querySelectorAll('a.gewaehlt').forEach(a => a.classList.remove('gewaehlt'));
+    link.classList.add('gewaehlt'); nav.classList.add('hat-gewaehlt');
+    const ziel = link.href;
+    setTimeout(() => { location.href = ziel; }, reduce.matches ? 0 : 320);
+  }, true);
+  // Zurück-Taste: Seite kommt aus dem Zwischenspeicher, Menü wieder zu und ohne Markierung
+  window.addEventListener('pageshow', () => {
+    nav.classList.remove('hat-gewaehlt');
+    nav.querySelectorAll('a.gewaehlt').forEach(a => a.classList.remove('gewaehlt'));
+    if (button.getAttribute('aria-expanded') === 'true') button.click();
+  });
+})();
+
+// Potenzialfinder: Zeichnungen der Optionen, über denen die Maus gerade nicht ist, treten zurück
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const clear = list => {
+    list.classList.remove('pf2-hat-zeiger');
+    list.querySelectorAll('.pf2-zeiger').forEach(option => option.classList.remove('pf2-zeiger'));
+  };
+  document.addEventListener('mouseover', event => {
+    const option = event.target.closest('.pf2-option');
+    document.querySelectorAll('.pf2-auswahl.pf2-hat-zeiger').forEach(list => { if (!option || !list.contains(option)) clear(list); });
+    if (!option) return;
+    const list = option.closest('.pf2-auswahl');
+    if (!list) return;
+    list.querySelectorAll('.pf2-zeiger').forEach(other => { if (other !== option) other.classList.remove('pf2-zeiger'); });
+    option.classList.add('pf2-zeiger');
+    list.classList.add('pf2-hat-zeiger');
+  });
+  document.addEventListener('mouseleave', () => document.querySelectorAll('.pf2-auswahl.pf2-hat-zeiger').forEach(clear));
 })();
