@@ -110,6 +110,7 @@ window.elbhausMail = function (data, message, topic) {
       now.step = step;
       if (step < 3) now.situation = null;
       if (step < 2) now.type = null;
+      if (step === 4 && !now.daten) now.step = 3;
       draw();
     };
     // Schrittwechsel: alter Inhalt blendet kurz aus, der neue gleitet herein.
@@ -144,17 +145,40 @@ window.elbhausMail = function (data, message, topic) {
       } else if (now.step === 2) {
         area.innerHTML = `<div class="pf2-auswahl">${situations[now.type].map(item => option(item[0], item[1], situationDiagram(item[0], now.type))).join('')}</div>${actions('')}`;
       } else if (now.step === 3) {
-        area.innerHTML = `<div class="pf2-ergebnisse">${results.map(item => `<article>${houseDiagram(item[2], now.type)}<h3 class="pf2-titel">${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p></article>`).join('')}</div><p class="pf2-hinweis">Unverbindliche Orientierung. Was auf Ihrem Grundstück möglich ist, zeigt erst die Prüfung.</p>${actions('<button type="button" class="pf2-knopf pf2-weiter" data-pf2-weiter>Objekt prüfen lassen</button>')}`;
-      } else {
-        area.innerHTML = `<form class="pf2-formular"><label><input placeholder=" " name="name" autocomplete="name" required maxlength="160"><span>Name *</span></label><label><input placeholder=" " name="telefon" type="tel" autocomplete="tel" required maxlength="80" pattern=".*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*" title="Bitte geben Sie Ihre Telefonnummer ein."><span>Telefon *</span></label><label><input placeholder=" " name="strasse" required maxlength="200"><span>Straße und Hausnummer *</span></label><label><input placeholder=" " name="ort" required maxlength="120"><span>Postleitzahl und Ort *</span></label><label class="pf2-zustimmung"><input type="checkbox" required><span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> zur Kenntnis genommen. *</span></label>${actions('<button type="submit" class="pf2-knopf pf2-weiter">E-Mail vorbereiten</button>')}<p class="pf2-hinweis" role="status">* Pflichtfelder. Sie senden die Nachricht selbst in Ihrem E-Mail-Programm ab.</p></form>`;
-        const form = area.querySelector('form');
+        const d = now.daten || {};
+        const feld = (name, label, extra, klasse) => `<label${klasse ? ` class="${klasse}"` : ''}><input placeholder=" " name="${name}" value="${escapeHtml(d[name] || '')}" ${extra}><span>${label}</span></label>`;
+        area.innerHTML = `<form class="pf2-formular pf2-angaben"><p class="pf2-einleitung">Fast geschafft: Wo liegt Ihr Grundstück und wie erreichen wir Sie?</p>`
+          + feld('vorname', 'Vorname *', 'autocomplete="given-name" required maxlength="80"')
+          + feld('nachname', 'Nachname *', 'autocomplete="family-name" required maxlength="80"')
+          + feld('strasse', 'Straße und Hausnummer des Objekts *', 'required maxlength="200"', 'pf2-breit')
+          + feld('plz', 'Postleitzahl *', 'inputmode="numeric" required maxlength="10"')
+          + feld('ort', 'Ort *', 'required maxlength="120"')
+          + feld('email', 'E-Mail *', 'type="email" autocomplete="email" required maxlength="160"')
+          + feld('telefon', 'Telefon *', 'type="tel" autocomplete="tel" required maxlength="80" pattern=".*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*" title="Bitte geben Sie Ihre Telefonnummer ein."')
+          + `<label class="pf2-zustimmung pf2-abweichend"><input type="checkbox" name="abweichend"${d.abweichend ? ' checked' : ''}><span>Die Objektanschrift ist nicht meine Wohnanschrift.</span></label>`
+          + feld('wohnanschrift', 'Ihre Anschrift (Straße, PLZ, Ort) *', 'autocomplete="street-address" maxlength="240"', 'pf2-breit pf2-wohnanschrift')
+          + `<label class="pf2-zustimmung"><input type="checkbox" required${d.zustimmung ? ' checked' : ''} name="zustimmung"><span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> zur Kenntnis genommen. *</span></label>${actions('<button type="submit" class="pf2-knopf pf2-weiter">Potenziale anzeigen</button>')}<p class="pf2-hinweis">* Pflichtfelder. Mit „Potenziale anzeigen“ öffnet sich zusätzlich Ihr E-Mail-Programm mit Ihrer Anfrage.</p></form>`;
+        const form = area.querySelector('form'), schalter = form.elements.abweichend, wohn = form.querySelector('.pf2-wohnanschrift');
+        const zeigen = () => { wohn.hidden = !schalter.checked; form.elements.wohnanschrift.required = schalter.checked; };
+        schalter.addEventListener('change', zeigen); zeigen();
         form.addEventListener('submit', event => {
           event.preventDefault();
           const data = new FormData(form);
-          data.set('objektadresse', data.get('strasse') + ', ' + data.get('ort'));
-          window.elbhausMail(data, `Anfrage über den Elbhaus-Potenzialfinder\nImmobilientyp: ${type[1]}\nAusgangssituation: ${situation[1]}\nMögliche Entwicklungsansätze: ${results.map(item => item[0]).join(', ')}`);
-          form.querySelector('[role=status]').innerHTML = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, schreiben Sie an <a href="mailto:info@elbhaus-projekt.de">info@elbhaus-projekt.de</a>.';
+          now.daten = Object.fromEntries(data.entries());
+          data.set('name', (String(data.get('vorname')).trim() + ' ' + String(data.get('nachname')).trim()).trim());
+          data.set('objektadresse', data.get('strasse') + ', ' + data.get('plz') + ' ' + data.get('ort'));
+          const zeilen = ['Anfrage über den Elbhaus-Potenzialfinder', 'Immobilientyp: ' + type[1], 'Ausgangssituation: ' + situation[1], 'Mögliche Entwicklungsansätze: ' + results.map(item => item[0]).join(', ')];
+          if (schalter.checked) zeilen.push('Wohnanschrift: ' + data.get('wohnanschrift'));
+          now.mail = () => window.elbhausMail(data, zeilen.join('\n'));
+          now.mail();
+          go(4);
         });
+      } else {
+        const d = now.daten || {};
+        const adresse = escapeHtml((d.strasse || '') + ', ' + (d.plz || '') + ' ' + (d.ort || ''));
+        area.innerHTML = `<div class="pf2-ergebnisse">${results.map(item => `<article>${houseDiagram(item[2], now.type)}<h3 class="pf2-titel">${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p></article>`).join('')}</div><p class="pf2-hinweis">Unverbindliche Orientierung für ${adresse}. Was auf Ihrem Grundstück möglich ist, zeigt erst die Prüfung.</p><p class="pf2-hinweis pf2-mailhinweis" role="status">Ihr E-Mail-Programm hat sich mit Ihrer Anfrage geöffnet. Bitte senden Sie die E-Mail ab, damit wir uns bei Ihnen melden können.</p>${actions('<button type="button" class="pf2-knopf pf2-weiter" data-pf2-mail>Anfrage per E-Mail senden</button>')}`;
+        const mail = area.querySelector('[data-pf2-mail]');
+        if (mail) mail.addEventListener('click', () => { if (now.mail) now.mail(); });
       }
       area.querySelectorAll('.pf2-option').forEach(button => button.addEventListener('click', () => {
         if (now.step === 1) now.type = button.dataset.key; else now.situation = button.dataset.key;
@@ -163,7 +187,7 @@ window.elbhausMail = function (data, message, topic) {
       }));
       const back = area.querySelector('[data-pf2-zurueck]'), next = area.querySelector('[data-pf2-weiter]');
       if (back) back.addEventListener('click', () => go(now.step - 1));
-      if (next) next.addEventListener('click', () => go(4));
+      if (next) next.addEventListener('click', () => go(now.step + 1));
       if (!quiet && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
     }
     stages.forEach(stage => stage.addEventListener('click', () => go(Number(stage.dataset.pf2Stufe))));

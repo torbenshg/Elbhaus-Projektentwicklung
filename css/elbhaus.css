@@ -1617,7 +1617,7 @@ main > .project-rents,main > .project-rents + .project-sale-preparation{padding-
 /* Version 192: Fließtext bei Baurecht vor dem Verkauf */
 :root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .project-sale-intro p + p{margin-top:1em}
 /* Version 194: Seitenüberschriften in der Schrift des Elbhaus-Logos (Jost Medium mit den Logo-Buchstaben) */
-@font-face{font-family:"Elbhaus Logo";src:url(../fonts/elbhaus-logo-schrift.woff?v=205) format("woff");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Elbhaus Logo";src:url(../fonts/elbhaus-logo-schrift.woff?v=206) format("woff");font-weight:400 700;font-display:swap}
 :root:root:root:root:root:root:root:root:root:root:root:root:root main .editorial-hero h1:not(#_a):not(#_b):not(#_c):not(#_d){font-family:"Elbhaus Logo","Elbhaus Jost",sans-serif!important;font-weight:500!important;letter-spacing:0!important;font-feature-settings:normal!important}
 /* Version 196: Baurecht vor dem Verkauf – Farben umgekehrt: weißer Grund, Skizzen in Blau, Titel normal und schwarz */
 :root:root:root:root:root:root:root:root:root:root:root:root:root main #verkauf .verkauf-folge.verkauf-folge{background:transparent!important;color:#000!important}
@@ -1647,7 +1647,7 @@ main > .project-rents,main > .project-rents + .project-sale-preparation{padding-
 /* Version 202: Navigation in der Logo-Schrift */
 :root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav :is(a,.nav-knopf,.primary-nav-label):not(#_a):not(#_b){font-family:"Elbhaus Logo","Elbhaus Jost",sans-serif!important;font-feature-settings:normal!important;letter-spacing:0!important}
 /* Version 202: Navigation in der Logo-Schrift, aber nicht fett (leichtere Variante) */
-@font-face{font-family:"Elbhaus Logo Leicht";src:url(../fonts/elbhaus-logo-leicht.woff?v=205) format("woff");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Elbhaus Logo Leicht";src:url(../fonts/elbhaus-logo-leicht.woff?v=206) format("woff");font-weight:300 700;font-display:swap}
 :root:root:root:root:root:root:root:root:root:root:root:root:root header #primary-nav :is(a,.nav-knopf,.primary-nav-label):not(#_a):not(#_b):not(#_c){font-family:"Elbhaus Logo Leicht","Elbhaus Logo","Elbhaus Jost",sans-serif!important}
 /* Potenzialfinder: nicht berührte Zeichnungen noch blasser */
 /* Version 203: Potenzialfinder – nicht berührte Zeichnungen treten zurück (Klasse per Skript) */
@@ -1659,4 +1659,12 @@ main > .project-rents,main > .project-rents + .project-sale-preparation{padding-
 /* Version 205: Textfelder im Potenzialfinder so groß wie im Kontaktformular */
 :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-formular :is(input:not([type=checkbox]),textarea,select){font-size:16px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-formular label:not(.pf2-zustimmung) input:placeholder-shown:not(:focus)+span,:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-formular label:not(.pf2-zustimmung) textarea:placeholder-shown:not(:focus)+span{font-size:15px!important}
+/* Version 206: Potenzialfinder – Schritt „Ihre Angaben“ */
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-angaben{gap:12px 14px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-angaben :is(.pf2-breit,.pf2-einleitung,.pf2-zustimmung,.pf2-knoepfe,.pf2-hinweis){grid-column:1/-1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-angaben .pf2-einleitung{margin:0 0 8px;text-align:center;color:#fff;font-size:16px;line-height:1.5}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-angaben .pf2-wohnanschrift[hidden]{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-mailhinweis{margin-top:6px}
+@media(max-width:560px){:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 .pf2-angaben{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){:root:root:root:root:root:root:root:root:root:root:root:root:root main .pf2 [data-pf2-stufe] > span:last-child{white-space:nowrap;hyphens:none;-webkit-hyphens:none;font-size:9.6px!important;letter-spacing:-.01em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
